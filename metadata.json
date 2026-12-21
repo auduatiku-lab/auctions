@@ -1,0 +1,6 @@
+{
+  "name": "NairaAuctions",
+  "description": "Chronological ledger of Nigerian Treasury Bills (NTB), CBN Open Market Operations (OMO), and DMO FGN Bond primary market auction results.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
