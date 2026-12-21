@@ -9,6 +9,7 @@ import {
   applyDynamicBondTotalIssuance,
   FGN_BOND_TOTAL_ISSUANCE_BN,
 } from './src/data/bondIssuance.ts';
+import { FALLBACK_SECONDARY_SNAPSHOT } from './src/data/fallbackSnapshots.ts';
 import type {
   AuctionRecord,
   AuctionTranche,
@@ -3909,17 +3910,36 @@ async function getSecondaryMarketData(
     return a.maturityDate.localeCompare(b.maturityDate);
   });
 
+  const finalBills =
+    billQuotes.length > 0
+      ? billQuotes
+      : FALLBACK_SECONDARY_SNAPSHOT.bills
+          .filter((b) => b.maturityDate > todayIso)
+          .map((b) => ({
+            ...b,
+            daysToMaturity: Math.max(1, isoDiffDays(todayIso, b.maturityDate)),
+          }));
+  const finalBonds =
+    bondQuotes.length > 0
+      ? bondQuotes
+      : FALLBACK_SECONDARY_SNAPSHOT.bonds
+          .filter((b) => b.maturityDate > todayIso)
+          .map((b) => ({
+            ...b,
+            yearsToMaturity: round2(Math.max(0.05, isoDiffDays(todayIso, b.maturityDate) / 365.25)),
+          }));
+
   const payload: SecondaryMarketApiResponse = {
     fetchedAt: new Date().toISOString(),
-    asOfDate,
+    asOfDate: liveFmdqConnected ? asOfDate : FALLBACK_SECONDARY_SNAPSHOT.asOfDate,
     liveFmdqConnected,
     moneyMarket: {
-      overnightPct,
-      oprPct,
+      overnightPct: overnightPct ?? FALLBACK_SECONDARY_SNAPSHOT.moneyMarket.overnightPct,
+      oprPct: oprPct ?? FALLBACK_SECONDARY_SNAPSHOT.moneyMarket.oprPct,
     },
-    turnover,
-    bills: billQuotes,
-    bonds: bondQuotes,
+    turnover: turnover.businessDays ? turnover : FALLBACK_SECONDARY_SNAPSHOT.turnover,
+    bills: finalBills,
+    bonds: finalBonds,
   };
 
   secondaryMarketCache = {

@@ -25,6 +25,12 @@ import {
   formatMonthYear,
   isPendingAuction,
 } from './utils/formatters';
+import {
+  getFallbackCalendars,
+  getFallbackMaturities,
+  getFallbackNextAuction,
+  getFallbackSecondaryMarket,
+} from './utils/fallbackData';
 
 const STORAGE_KEY = 'naira_auctions_user_updates_v1';
 const PAGE_SIZE = 20;
@@ -85,15 +91,23 @@ function formatWeekdayDate(isoDate: string): string {
 
 export default function App() {
   const [baseAuctions, setBaseAuctions] = useState<AuctionRecord[]>(AUCTION_RESULTS);
-  const [nextAuctionData, setNextAuctionData] = useState<NextAuctionApiResponse | null>(null);
-  const [isCheckingNext, setIsCheckingNext] = useState(true);
-  const [calendarsData, setCalendarsData] = useState<CalendarsApiResponse | null>(null);
-  const [isLoadingCalendars, setIsLoadingCalendars] = useState(true);
+  const [nextAuctionData, setNextAuctionData] = useState<NextAuctionApiResponse | null>(() =>
+    getFallbackNextAuction()
+  );
+  const [isCheckingNext, setIsCheckingNext] = useState(false);
+  const [calendarsData, setCalendarsData] = useState<CalendarsApiResponse | null>(() =>
+    getFallbackCalendars()
+  );
+  const [isLoadingCalendars, setIsLoadingCalendars] = useState(false);
   const [isRefreshingCalendars, setIsRefreshingCalendars] = useState(false);
-  const [maturitiesData, setMaturitiesData] = useState<MaturitiesApiResponse | null>(null);
-  const [isLoadingMaturities, setIsLoadingMaturities] = useState(true);
-  const [secondaryData, setSecondaryData] = useState<SecondaryMarketApiResponse | null>(null);
-  const [isLoadingSecondary, setIsLoadingSecondary] = useState(true);
+  const [maturitiesData, setMaturitiesData] = useState<MaturitiesApiResponse | null>(() =>
+    getFallbackMaturities()
+  );
+  const [isLoadingMaturities, setIsLoadingMaturities] = useState(false);
+  const [secondaryData, setSecondaryData] = useState<SecondaryMarketApiResponse | null>(() =>
+    getFallbackSecondaryMarket()
+  );
+  const [isLoadingSecondary, setIsLoadingSecondary] = useState(false);
   const [activeType, setActiveType] = useState<ActiveTab>('NTB');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
@@ -101,19 +115,27 @@ export default function App() {
     () => loadSavedUpdates()
   );
 
+  const parseJsonResponse = async <T,>(res: Response): Promise<T> => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const contentType = res.headers.get('content-type') ?? '';
+    if (!contentType.toLowerCase().includes('application/json')) {
+      throw new Error('Non-JSON response');
+    }
+    return (await res.json()) as T;
+  };
+
   const fetchCalendars = useCallback(async (forceRefresh = false) => {
     if (forceRefresh) {
       setIsRefreshingCalendars(true);
-    } else {
-      setIsLoadingCalendars(true);
     }
     try {
       const res = await fetch(`/api/calendars${forceRefresh ? '?refresh=true' : ''}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as CalendarsApiResponse;
-      setCalendarsData(data);
+      const data = await parseJsonResponse<CalendarsApiResponse>(res);
+      if (Array.isArray(data.ntbQuarters) && data.ntbQuarters.length > 0) {
+        setCalendarsData(data);
+      }
     } catch {
-      // Retain any existing calendar data on transient network error
+      // Retain verified fallback or last-known calendar data when backend is unavailable
     } finally {
       setIsLoadingCalendars(false);
       setIsRefreshingCalendars(false);
@@ -121,26 +143,14 @@ export default function App() {
   }, []);
 
   const fetchNextAuction = useCallback(async (forceRefresh = false) => {
-    setIsCheckingNext(true);
     try {
       const res = await fetch(`/api/next-auction${forceRefresh ? '?refresh=true' : ''}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as NextAuctionApiResponse;
-      setNextAuctionData(data);
+      const data = await parseJsonResponse<NextAuctionApiResponse>(res);
+      if (data.byType) {
+        setNextAuctionData(data);
+      }
     } catch {
-      setNextAuctionData((prev) =>
-        prev ?? {
-          status: 'error',
-          checkedAt: null,
-          error: 'Network error while checking upcoming auction schedule.',
-          byType: {
-            ALL: { instrument: null, available: false, auctionDate: null, totalOffer: null, offerSummary: null },
-            NTB: { instrument: 'NTB', available: false, auctionDate: null, totalOffer: null, offerSummary: null },
-            OMO: { instrument: 'OMO', available: false, auctionDate: null, totalOffer: null, offerSummary: null },
-            BOND: { instrument: 'BOND', available: false, auctionDate: null, totalOffer: null, offerSummary: null },
-          },
-        }
-      );
+      // Keep verified fallback or last-known schedule when backend is unavailable
     } finally {
       setIsCheckingNext(false);
     }
@@ -149,8 +159,7 @@ export default function App() {
   const fetchLiveAuctions = useCallback(async (forceRefresh = false) => {
     try {
       const res = await fetch(`/api/auctions${forceRefresh ? '?refresh=true' : ''}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as LiveApiResponse;
+      const data = await parseJsonResponse<LiveApiResponse>(res);
       if (Array.isArray(data.auctions) && data.auctions.length > 0) {
         setBaseAuctions(data.auctions);
       }
@@ -162,11 +171,12 @@ export default function App() {
   const fetchMaturities = useCallback(async () => {
     try {
       const res = await fetch('/api/maturities');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as MaturitiesApiResponse;
-      setMaturitiesData(data);
+      const data = await parseJsonResponse<MaturitiesApiResponse>(res);
+      if (Array.isArray(data.events)) {
+        setMaturitiesData(data);
+      }
     } catch {
-      // Retain existing maturities dataset on transient network error
+      // Retain dynamic client-side fallback maturities dataset on error
     } finally {
       setIsLoadingMaturities(false);
     }
@@ -175,11 +185,12 @@ export default function App() {
   const fetchSecondaryMarket = useCallback(async () => {
     try {
       const res = await fetch('/api/secondary-market');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as SecondaryMarketApiResponse;
-      setSecondaryData(data);
+      const data = await parseJsonResponse<SecondaryMarketApiResponse>(res);
+      if (Array.isArray(data.bills) && data.bills.length > 0) {
+        setSecondaryData(data);
+      }
     } catch {
-      // Retain existing secondary market quotes on transient network error
+      // Retain verified secondary market quotes on error
     } finally {
       setIsLoadingSecondary(false);
     }
