@@ -477,50 +477,52 @@ function parseDmoBondResultPdf(text: string, title: string): AuctionRecord | nul
 }
 
 const parsedDmoPdfByUrl = new Map<string, AuctionRecord>();
+let dmoBondsInFlight: Promise<AuctionRecord[]> | null = null;
 
 async function fetchLiveDmoBondAuctions(forceRefresh = false): Promise<AuctionRecord[]> {
   if (!forceRefresh && dmoBondCache && Date.now() < dmoBondCache.expiresAt) {
     return dmoBondCache.records;
   }
+  if (!forceRefresh && dmoBondsInFlight) {
+    return dmoBondsInFlight;
+  }
 
-  try {
-    const xml = await fetchDmoRssXml(
-      'https://www.dmo.gov.ng/fgn-bonds/auction?format=rss',
-      forceRefresh
-    );
-    if (!xml) {
-      return dmoBondCache?.records ?? [];
-    }
-    const seenTitles = new Set<string>();
-    const rawItems = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)]
-      .map((m) => {
-        const block = m[1];
-        const title = block.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim() ?? '';
-        const link = block
-          .match(/<link>([^<]+)<\/link>/i)?.[1]
-          ?.trim()
-          .replace(/\?format=html$/i, '');
-        if (!link) return null;
-        return {
-          title,
-          pdfUrl: link.endsWith('/file') ? link : `${link}/file`,
-        };
-      })
-      .filter((item): item is { title: string; pdfUrl: string } => {
-        if (!item) return false;
-        const normTitle = item.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-        if (seenTitles.has(normTitle)) return false;
-        seenTitles.add(normTitle);
-        return true;
-      })
-      .slice(0, 8);
+  const run = (async (): Promise<AuctionRecord[]> => {
+    try {
+      const xml = await fetchDmoRssXml(
+        'https://www.dmo.gov.ng/fgn-bonds/auction?format=rss',
+        forceRefresh
+      );
+      if (!xml) {
+        return dmoBondCache?.records ?? [];
+      }
+      const seenTitles = new Set<string>();
+      const rawItems = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)]
+        .map((m) => {
+          const block = m[1];
+          const title = block.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim() ?? '';
+          const link = block
+            .match(/<link>([^<]+)<\/link>/i)?.[1]
+            ?.trim()
+            .replace(/\?format=html$/i, '');
+          if (!link) return null;
+          return {
+            title,
+            pdfUrl: link.endsWith('/file') ? link : `${link}/file`,
+          };
+        })
+        .filter((item): item is { title: string; pdfUrl: string } => {
+          if (!item) return false;
+          const normTitle = item.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (seenTitles.has(normTitle)) return false;
+          seenTitles.add(normTitle);
+          return true;
+        })
+        // Historical bond results through Nov 2026 are already bundled; only fetch the 3 newest PDFs live
+        .slice(0, 3);
 
-    // Fetch uncached PDFs in polite batches of 2 so dmo.gov.ng never throttles concurrent requests
-    const parsed: Array<AuctionRecord | null> = [];
-    for (let i = 0; i < rawItems.length; i += 2) {
-      const batch = rawItems.slice(i, i + 2);
-      const batchResults = await Promise.all(
-        batch.map(async (item) => {
+      const parsed = await Promise.all(
+        rawItems.map(async (item) => {
           const cachedRec = parsedDmoPdfByUrl.get(item.pdfUrl);
           if (cachedRec) return cachedRec;
           const text = await fetchPdfText(item.pdfUrl);
@@ -532,26 +534,36 @@ async function fetchLiveDmoBondAuctions(forceRefresh = false): Promise<AuctionRe
           return rec;
         })
       );
-      parsed.push(...batchResults);
-    }
 
-    const byMonth = new Map<string, AuctionRecord>();
-    for (const rec of parsed) {
-      if (!rec) continue;
-      const monthKey = rec.auctionDate.slice(0, 7);
-      if (!byMonth.has(monthKey)) {
-        byMonth.set(monthKey, rec);
+      const byMonth = new Map<string, AuctionRecord>();
+      for (const rec of parsed) {
+        if (!rec) continue;
+        const monthKey = rec.auctionDate.slice(0, 7);
+        if (!byMonth.has(monthKey)) {
+          byMonth.set(monthKey, rec);
+        }
       }
-    }
 
-    const records = [...byMonth.values()];
-    dmoBondCache = { expiresAt: Date.now() + DMO_BOND_CACHE_TTL_MS, records };
-    return records;
-  } catch (err) {
-    if (!isTransientNetworkError(err)) {
-      console.warn('Live DMO bond results fetch failed:', err);
+      const records = [...byMonth.values()];
+      dmoBondCache = { expiresAt: Date.now() + DMO_BOND_CACHE_TTL_MS, records };
+      return records;
+    } catch (err) {
+      if (!isTransientNetworkError(err)) {
+        console.warn('Live DMO bond results fetch failed:', err);
+      }
+      return dmoBondCache?.records ?? [];
     }
-    return dmoBondCache?.records ?? [];
+  })();
+
+  if (!forceRefresh) {
+    dmoBondsInFlight = run;
+  }
+  try {
+    return await run;
+  } finally {
+    if (dmoBondsInFlight === run) {
+      dmoBondsInFlight = null;
+    }
   }
 }
 
@@ -685,71 +697,89 @@ function mergeAndComputeBondDeltas(
   return applyDynamicBondTotalIssuance(asc);
 }
 
+let liveAuctionsInFlight: Promise<CachedPayload> | null = null;
+
 async function getLiveAuctions(forceRefresh = false): Promise<CachedPayload> {
   if (!forceRefresh && cache && Date.now() < cache.expiresAt) {
     return cache.payload;
   }
+  if (!forceRefresh && liveAuctionsInFlight) {
+    return liveAuctionsInFlight;
+  }
 
-  const staticBonds = AUCTION_RESULTS.filter((a) => a.type === 'BOND');
+  const run = (async (): Promise<CachedPayload> => {
+    const staticBonds = AUCTION_RESULTS.filter((a) => a.type === 'BOND');
 
-  const [ntbResult, omoResult, liveDmoBonds] = await Promise.all([
-    fetchCbnEndpoint('GetAllSecuritiesNTB').catch((err) => {
-      if (!isTransientNetworkError(err)) {
-        console.warn('CBN NTB fetch failed:', err);
+    const [ntbResult, omoResult, liveDmoBonds] = await Promise.all([
+      fetchCbnEndpoint('GetAllSecuritiesNTB').catch((err) => {
+        if (!isTransientNetworkError(err)) {
+          console.warn('CBN NTB fetch failed:', err);
+        }
+        return null;
+      }),
+      fetchCbnEndpoint('GetAllSecuritiesOMO').catch((err) => {
+        if (!isTransientNetworkError(err)) {
+          console.warn('CBN OMO fetch failed:', err);
+        }
+        return null;
+      }),
+      fetchLiveDmoBondAuctions(forceRefresh),
+    ]);
+
+    const liveNtb = ntbResult ? normalizeCbnRows(ntbResult, 'NTB') : [];
+    const liveOmo = omoResult ? normalizeCbnRows(omoResult, 'OMO') : [];
+    const liveCbnConnected = liveNtb.length > 0 || liveOmo.length > 0;
+    const liveDmoConnected = liveDmoBonds.length > 0;
+
+    const publishedBondMonths = new Set<string>([
+      ...staticBonds.map((b) => b.auctionDate.slice(0, 7)),
+      ...liveDmoBonds.map((b) => b.auctionDate.slice(0, 7)),
+    ]);
+    const pendingBond = await fetchPendingBondOfferCardIfDue(publishedBondMonths);
+    const mergedBonds = mergeAndComputeBondDeltas(staticBonds, liveDmoBonds, pendingBond);
+
+    // Preserve curated editorial summaries where available for flagship NTB/OMO dates
+    const curatedById = new Map<string, AuctionRecord>(AUCTION_RESULTS.map((a) => [a.id, a]));
+    const mergeCuratedSummary = (record: AuctionRecord): AuctionRecord => {
+      const curated = curatedById.get(record.id);
+      if (curated && curated.status !== 'pending') {
+        return { ...record, summary: curated.summary };
       }
-      return null;
-    }),
-    fetchCbnEndpoint('GetAllSecuritiesOMO').catch((err) => {
-      if (!isTransientNetworkError(err)) {
-        console.warn('CBN OMO fetch failed:', err);
-      }
-      return null;
-    }),
-    fetchLiveDmoBondAuctions(forceRefresh),
-  ]);
+      return record;
+    };
 
-  const liveNtb = ntbResult ? normalizeCbnRows(ntbResult, 'NTB') : [];
-  const liveOmo = omoResult ? normalizeCbnRows(omoResult, 'OMO') : [];
-  const liveCbnConnected = liveNtb.length > 0 || liveOmo.length > 0;
-  const liveDmoConnected = liveDmoBonds.length > 0;
+    const finalNtb = liveCbnConnected
+      ? liveNtb.map(mergeCuratedSummary)
+      : AUCTION_RESULTS.filter((a) => a.type === 'NTB');
+    const finalOmo = liveCbnConnected
+      ? liveOmo.map(mergeCuratedSummary)
+      : AUCTION_RESULTS.filter((a) => a.type === 'OMO');
 
-  const publishedBondMonths = new Set<string>([
-    ...staticBonds.map((b) => b.auctionDate.slice(0, 7)),
-    ...liveDmoBonds.map((b) => b.auctionDate.slice(0, 7)),
-  ]);
-  const pendingBond = await fetchPendingBondOfferCardIfDue(publishedBondMonths);
-  const mergedBonds = mergeAndComputeBondDeltas(staticBonds, liveDmoBonds, pendingBond);
+    const combined: AuctionRecord[] = [...finalNtb, ...finalOmo, ...mergedBonds].sort((a, b) =>
+      b.auctionDate.localeCompare(a.auctionDate)
+    );
 
-  // Preserve curated editorial summaries where available for flagship NTB/OMO dates
-  const curatedById = new Map<string, AuctionRecord>(AUCTION_RESULTS.map((a) => [a.id, a]));
-  const mergeCuratedSummary = (record: AuctionRecord): AuctionRecord => {
-    const curated = curatedById.get(record.id);
-    if (curated && curated.status !== 'pending') {
-      return { ...record, summary: curated.summary };
+    const payload: CachedPayload = {
+      fetchedAt: new Date().toISOString(),
+      liveCbnConnected,
+      liveDmoConnected,
+      auctions: combined,
+    };
+
+    cache = { expiresAt: Date.now() + CACHE_TTL_MS, payload };
+    return payload;
+  })();
+
+  if (!forceRefresh) {
+    liveAuctionsInFlight = run;
+  }
+  try {
+    return await run;
+  } finally {
+    if (liveAuctionsInFlight === run) {
+      liveAuctionsInFlight = null;
     }
-    return record;
-  };
-
-  const finalNtb = liveCbnConnected
-    ? liveNtb.map(mergeCuratedSummary)
-    : AUCTION_RESULTS.filter((a) => a.type === 'NTB');
-  const finalOmo = liveCbnConnected
-    ? liveOmo.map(mergeCuratedSummary)
-    : AUCTION_RESULTS.filter((a) => a.type === 'OMO');
-
-  const combined: AuctionRecord[] = [...finalNtb, ...finalOmo, ...mergedBonds].sort((a, b) =>
-    b.auctionDate.localeCompare(a.auctionDate)
-  );
-
-  const payload: CachedPayload = {
-    fetchedAt: new Date().toISOString(),
-    liveCbnConnected,
-    liveDmoConnected,
-    auctions: combined,
-  };
-
-  cache = { expiresAt: Date.now() + CACHE_TTL_MS, payload };
-  return payload;
+  }
 }
 
 interface NextAuctionEntry {
@@ -2162,25 +2192,43 @@ async function buildQuarterlyBondCalendars(
   return quarters.sort((a, b) => b.quarterKey.localeCompare(a.quarterKey));
 }
 
+let calendarsInFlight: Promise<CalendarsApiResponse> | null = null;
+
 async function getQuarterlyCalendars(forceRefresh = false): Promise<CalendarsApiResponse> {
   if (!forceRefresh && calendarsCache && Date.now() < calendarsCache.expiresAt) {
     return calendarsCache.payload;
   }
+  if (!forceRefresh && calendarsInFlight) {
+    return calendarsInFlight;
+  }
 
-  const livePayload = await getLiveAuctions(forceRefresh);
-  const [ntbQuarters, bondQuarters] = await Promise.all([
-    buildQuarterlyNtbCalendars(livePayload.auctions),
-    buildQuarterlyBondCalendars(livePayload.auctions),
-  ]);
+  const run = (async (): Promise<CalendarsApiResponse> => {
+    const livePayload = await getLiveAuctions(forceRefresh);
+    const [ntbQuarters, bondQuarters] = await Promise.all([
+      buildQuarterlyNtbCalendars(livePayload.auctions),
+      buildQuarterlyBondCalendars(livePayload.auctions),
+    ]);
 
-  const payload: CalendarsApiResponse = {
-    fetchedAt: new Date().toISOString(),
-    ntbQuarters,
-    bondQuarters,
-  };
+    const payload: CalendarsApiResponse = {
+      fetchedAt: new Date().toISOString(),
+      ntbQuarters,
+      bondQuarters,
+    };
 
-  calendarsCache = { expiresAt: Date.now() + CALENDAR_CACHE_TTL_MS, payload };
-  return payload;
+    calendarsCache = { expiresAt: Date.now() + CALENDAR_CACHE_TTL_MS, payload };
+    return payload;
+  })();
+
+  if (!forceRefresh) {
+    calendarsInFlight = run;
+  }
+  try {
+    return await run;
+  } finally {
+    if (calendarsInFlight === run) {
+      calendarsInFlight = null;
+    }
+  }
 }
 
 const MATURITIES_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
@@ -2489,6 +2537,8 @@ function getLatestBondOutstandingMap(auctions: AuctionRecord[]): Map<string, num
   return map;
 }
 
+let maturitiesInFlight: Promise<MaturitiesApiResponse> | null = null;
+
 async function getUpcomingMaturities(forceRefresh = false): Promise<MaturitiesApiResponse> {
   const windowStart = new Date().toISOString().slice(0, 10);
   if (
@@ -2499,7 +2549,11 @@ async function getUpcomingMaturities(forceRefresh = false): Promise<MaturitiesAp
   ) {
     return maturitiesCache.payload;
   }
+  if (!forceRefresh && maturitiesInFlight) {
+    return maturitiesInFlight;
+  }
 
+  const run = (async (): Promise<MaturitiesApiResponse> => {
   const windowEnd = addDaysIso(windowStart, 56);
   const livePayload = await getLiveAuctions(forceRefresh);
   const events: UpcomingMaturityEvent[] = [];
@@ -2946,6 +3000,18 @@ async function getUpcomingMaturities(forceRefresh = false): Promise<MaturitiesAp
   };
 
   return payload;
+  })();
+
+  if (!forceRefresh) {
+    maturitiesInFlight = run;
+  }
+  try {
+    return await run;
+  } finally {
+    if (maturitiesInFlight === run) {
+      maturitiesInFlight = null;
+    }
+  }
 }
 
 function getPreviousMonthYear(year: number, month: number): { year: number; month: number } {
@@ -3450,13 +3516,19 @@ async function fetchFmdqTurnover(forceRefresh = false): Promise<SecondaryMarketT
   }
 }
 
+let secondaryMarketInFlight: Promise<SecondaryMarketApiResponse> | null = null;
+
 async function getSecondaryMarketData(
   forceRefresh = false
 ): Promise<SecondaryMarketApiResponse> {
   if (!forceRefresh && secondaryMarketCache && Date.now() < secondaryMarketCache.expiresAt) {
     return secondaryMarketCache.payload;
   }
+  if (!forceRefresh && secondaryMarketInFlight) {
+    return secondaryMarketInFlight;
+  }
 
+  const run = (async (): Promise<SecondaryMarketApiResponse> => {
   const todayIso = new Date().toISOString().slice(0, 10);
   const [livePayload, turnover, fmdqHtml] = await Promise.all([
     getLiveAuctions(false),
@@ -3856,6 +3928,18 @@ async function getSecondaryMarketData(
   };
 
   return payload;
+  })();
+
+  if (!forceRefresh) {
+    secondaryMarketInFlight = run;
+  }
+  try {
+    return await run;
+  } finally {
+    if (secondaryMarketInFlight === run) {
+      secondaryMarketInFlight = null;
+    }
+  }
 }
 
 async function startServer() {
@@ -3933,6 +4017,16 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`NairaAuctions server listening on http://0.0.0.0:${PORT}`);
+    // Warm up primary & secondary market caches right on boot so cold starts serve quickly
+    void getLiveAuctions(false)
+      .then(() =>
+        Promise.allSettled([
+          getSecondaryMarketData(false),
+          getUpcomingMaturities(false),
+          getQuarterlyCalendars(false),
+        ])
+      )
+      .catch(() => undefined);
     // Start warming up the upcoming auction schedule automatically in the background
     scheduleNextAuctionRefresh(1500);
   });

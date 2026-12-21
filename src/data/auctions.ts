@@ -1,5 +1,5 @@
-import type { AuctionRecord } from '../types/auction';
-import { computeTrueYield } from '../utils/formatters';
+import type { AuctionRecord } from '../types/auction.ts';
+import { computeTrueYield } from '../utils/formatters.ts';
 
 /**
  * Verified Nigerian fixed-income primary market auction results (CBN NTB, CBN OMO, and DMO FGN Bonds).

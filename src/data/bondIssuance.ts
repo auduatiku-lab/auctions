@@ -1,4 +1,4 @@
-import type { AuctionRecord } from '../types/auction';
+import type { AuctionRecord } from '../types/auction.ts';
 
 /**
  * Verified cumulative total issuance (amount outstanding, in NGN Billions) for active FGN Sovereign Bonds

@@ -1,5 +1,5 @@
-import type { AuctionRecord, AuctionTranche, InstrumentType } from '../types/auction';
-import { getBondTotalIssuanceBn } from '../data/bondIssuance';
+import type { AuctionRecord, AuctionTranche, InstrumentType } from '../types/auction.ts';
+import { getBondTotalIssuanceBn } from '../data/bondIssuance.ts';
 
 /**
  * Computes true yield (%) for a discount bill given stop rate (%) and days to maturity.

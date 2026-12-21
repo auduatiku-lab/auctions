@@ -235,6 +235,30 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, [fetchMaturities, fetchSecondaryMarket]);
 
+  // Fast automatic retry when any core API payload failed during cold-start
+  useEffect(() => {
+    const needsRetry = !secondaryData || !maturitiesData || !calendarsData;
+    if (!needsRetry) return;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      if (!secondaryData) void fetchSecondaryMarket();
+      if (!maturitiesData) void fetchMaturities();
+      if (!calendarsData) void fetchCalendars(false);
+      if (attempts >= 8) {
+        window.clearInterval(timer);
+      }
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [
+    secondaryData,
+    maturitiesData,
+    calendarsData,
+    fetchSecondaryMarket,
+    fetchMaturities,
+    fetchCalendars,
+  ]);
+
   useEffect(() => {
     const intervalMs = activeHasNextInfo ? 5 * 60 * 1000 : 60 * 1000;
     const timer = window.setInterval(() => {
