@@ -24,21 +24,8 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-      <div className="max-w-[1280px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
-        {/* Zone 1: Single-element Brand wordmark */}
-        <a
-          href="#top"
-          onClick={(e) => {
-            e.preventDefault();
-            onSelectType('MATURITIES');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 rounded-sm"
-        >
-          NairaAuctions
-        </a>
-
-        {/* Zone 2: Instrument & Calendar navigation links (always visible) */}
+      <div className="max-w-[1280px] mx-auto px-3 sm:px-5 pt-10 sm:pt-11 pb-2.5 flex items-center">
+        {/* Instrument & Calendar navigation links (always visible) */}
         <nav
           aria-label="Primary navigation"
           className="flex flex-wrap items-center gap-x-3.5 sm:gap-x-4 xl:gap-x-5 gap-y-1.5 text-[11px] sm:text-xs font-medium text-slate-600"
