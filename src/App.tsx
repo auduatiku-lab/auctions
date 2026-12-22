@@ -203,7 +203,7 @@ export default function App() {
 
   const fetchFx = useCallback(async () => {
     try {
-      const res = await fetch('/api/fx');
+      const res = await fetch('/api/fx', { cache: 'no-store' });
       const data = await parseJsonResponse<FxApiResponse>(res);
       if (data.official && data.parallel) {
         setFxData(data);
@@ -379,6 +379,9 @@ export default function App() {
 
   const handleSelectNavType = (type: ActiveTab) => {
     setActiveType(type);
+    if (type === 'FX') {
+      void fetchFx();
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     window.requestAnimationFrame(() => {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });

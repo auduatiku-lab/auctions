@@ -3966,7 +3966,7 @@ async function getSecondaryMarketData(
   }
 }
 
-const FX_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const FX_CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes so daily CBN close appears promptly
 let fxCache: { expiresAt: number; payload: FxApiResponse } | null = null;
 let fxInFlight: Promise<FxApiResponse> | null = null;
 
@@ -4297,6 +4297,7 @@ async function startServer() {
     try {
       const forceRefresh = req.query.refresh === 'true';
       const payload = await getFxMarketData(forceRefresh);
+      res.setHeader('Cache-Control', 'no-store');
       res.json(payload);
     } catch (error) {
       console.error('Error serving /api/fx:', error);
@@ -4321,14 +4322,14 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`NairaAuctions server listening on http://0.0.0.0:${PORT}`);
-    // Warm up primary & secondary market caches right on boot so cold starts serve quickly
+    // Warm up FX independently right on boot (~800ms) and primary/secondary caches in parallel
+    void getFxMarketData(false).catch(() => undefined);
     void getLiveAuctions(false)
       .then(() =>
         Promise.allSettled([
           getSecondaryMarketData(false),
           getUpcomingMaturities(false),
           getQuarterlyCalendars(false),
-          getFxMarketData(false),
         ])
       )
       .catch(() => undefined);

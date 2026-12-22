@@ -1,6 +1,7 @@
 import type { FxApiResponse, FxHistoryRow } from '../types/auction.ts';
 
 const RAW_OFFICIAL_HISTORY: Array<{ date: string; bid: number; mid: number; offer: number }> = [
+  { date: '2026-12-22', bid: 1397.59, mid: 1398.09, offer: 1398.59 },
   { date: '2026-12-21', bid: 1397.69, mid: 1398.19, offer: 1398.69 },
   { date: '2026-12-18', bid: 1395.99, mid: 1396.49, offer: 1396.99 },
   { date: '2026-12-17', bid: 1395.71, mid: 1396.21, offer: 1396.71 },
@@ -21,7 +22,6 @@ const RAW_OFFICIAL_HISTORY: Array<{ date: string; bid: number; mid: number; offe
   { date: '2026-11-26', bid: 1386.89, mid: 1387.39, offer: 1387.89 },
   { date: '2026-11-25', bid: 1391.25, mid: 1391.75, offer: 1392.25 },
   { date: '2026-11-24', bid: 1393.12, mid: 1393.62, offer: 1394.12 },
-  { date: '2026-11-23', bid: 1393.01, mid: 1393.51, offer: 1394.01 },
 ];
 
 function round2(n: number): number {
@@ -40,17 +40,17 @@ const HISTORY_WITH_DELTAS: FxHistoryRow[] = RAW_OFFICIAL_HISTORY.map((row, idx) 
 });
 
 export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
-  fetchedAt: '2026-12-22T14:00:00.000Z',
+  fetchedAt: '2026-12-22T16:15:00.000Z',
   liveCbnConnected: false,
   liveParallelConnected: false,
   official: {
-    bid: 1397.69,
-    offer: 1398.69,
-    mid: 1398.19,
+    bid: 1397.59,
+    offer: 1398.59,
+    mid: 1398.09,
     spread: 1.0,
-    asOfDate: '2026-12-21',
-    changeNaira: 1.7,
-    changePct: 0.12,
+    asOfDate: '2026-12-22',
+    changeNaira: -0.1,
+    changePct: -0.01,
     sourceLabel: 'CBN Official Spot Close (NFEM)',
   },
   parallel: {
@@ -59,15 +59,15 @@ export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
     mid: 1529.0,
     spread: 12.0,
     asOfDate: '2026-12-22',
-    changeNaira: 2.5,
-    changePct: 0.16,
+    changeNaira: 3.05,
+    changePct: 0.2,
     sourceLabel: 'Lagos Parallel Market (BDC / Street)',
   },
   premium: {
-    bidGapNaira: 125.31,
-    offerGapNaira: 136.31,
-    midGapNaira: 130.81,
+    bidGapNaira: 125.41,
+    offerGapNaira: 136.41,
+    midGapNaira: 130.91,
     midGapPct: 9.36,
   },
-  history: HISTORY_WITH_DELTAS,
+  history: HISTORY_WITH_DELTAS.slice(0, 20),
 };
