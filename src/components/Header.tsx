@@ -16,6 +16,7 @@ const NAV_ITEMS: Array<{ label: string; value: ActiveTab }> = [
   { label: 'Bond Auction Expectation', value: 'BOND_OUTLOOK' },
   { label: 'Quarterly NTB Calendar', value: 'NTB_CALENDAR' },
   { label: 'Quarterly Bond Calendar', value: 'BOND_CALENDAR' },
+  { label: 'FX (USD/NGN)', value: 'FX' },
 ];
 
 export function Header({

@@ -8,7 +8,8 @@ export type ActiveTab =
   | 'BOND_CALENDAR'
   | 'MATURITIES'
   | 'BILLS_SECONDARY'
-  | 'BONDS_SECONDARY';
+  | 'BONDS_SECONDARY'
+  | 'FX';
 
 export type PeriodFilter = 'ALL' | 'Q4_2026' | 'Q3_2026' | 'H1_2026' | '2025' | '2024';
 
@@ -280,4 +281,39 @@ export interface SecondaryMarketApiResponse {
   turnover: SecondaryMarketTurnover;
   bills: SecondaryBillQuote[];
   bonds: SecondaryBondQuote[];
+}
+
+export interface FxRateQuote {
+  bid: number;
+  offer: number;
+  mid: number;
+  spread: number;
+  asOfDate: string;
+  changeNaira: number | null;
+  changePct: number | null;
+  sourceLabel: string;
+}
+
+export interface FxHistoryRow {
+  date: string;
+  bid: number;
+  mid: number;
+  offer: number;
+  changeNaira: number | null;
+  changePct: number | null;
+}
+
+export interface FxApiResponse {
+  fetchedAt: string;
+  liveCbnConnected: boolean;
+  liveParallelConnected: boolean;
+  official: FxRateQuote;
+  parallel: FxRateQuote;
+  premium: {
+    bidGapNaira: number;
+    offerGapNaira: number;
+    midGapNaira: number;
+    midGapPct: number;
+  };
+  history: FxHistoryRow[];
 }

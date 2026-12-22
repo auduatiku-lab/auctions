@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AUCTION_RESULTS } from './data/auctions';
 import { applyDynamicBondTotalIssuance } from './data/bondIssuance';
+import { FALLBACK_FX_SNAPSHOT } from './data/fallbackFx';
 import { Header } from './components/Header';
 import { AuctionFeedCard } from './components/AuctionFeedCard';
 import { BillsAuctionOutlookNote } from './components/BillsAuctionOutlookNote';
 import { BillsSecondaryMarketView } from './components/BillsSecondaryMarketView';
 import { BondAuctionOutlookNote } from './components/BondAuctionOutlookNote';
 import { BondsSecondaryMarketView } from './components/BondsSecondaryMarketView';
+import { FxMarketView } from './components/FxMarketView';
 import { QuarterlyBondCalendarView } from './components/QuarterlyBondCalendarView';
 import { QuarterlyNtbCalendarView } from './components/QuarterlyNtbCalendarView';
 import { RateTrendsChart } from './components/RateTrendsChart';
@@ -16,6 +18,7 @@ import type {
   AuctionRecord,
   AuctionTranche,
   CalendarsApiResponse,
+  FxApiResponse,
   InstrumentType,
   MaturitiesApiResponse,
   SecondaryMarketApiResponse,
@@ -108,6 +111,8 @@ export default function App() {
     getFallbackSecondaryMarket()
   );
   const [isLoadingSecondary, setIsLoadingSecondary] = useState(false);
+  const [fxData, setFxData] = useState<FxApiResponse | null>(FALLBACK_FX_SNAPSHOT);
+  const [isLoadingFx, setIsLoadingFx] = useState(false);
   const [activeType, setActiveType] = useState<ActiveTab>('MATURITIES');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
@@ -196,13 +201,35 @@ export default function App() {
     }
   }, []);
 
+  const fetchFx = useCallback(async () => {
+    try {
+      const res = await fetch('/api/fx');
+      const data = await parseJsonResponse<FxApiResponse>(res);
+      if (data.official && data.parallel) {
+        setFxData(data);
+      }
+    } catch {
+      // Retain verified FX snapshot on error
+    } finally {
+      setIsLoadingFx(false);
+    }
+  }, []);
+
   useEffect(() => {
     void fetchLiveAuctions(false);
     void fetchNextAuction(false);
     void fetchCalendars(false);
     void fetchMaturities();
     void fetchSecondaryMarket();
-  }, [fetchLiveAuctions, fetchNextAuction, fetchCalendars, fetchMaturities, fetchSecondaryMarket]);
+    void fetchFx();
+  }, [
+    fetchLiveAuctions,
+    fetchNextAuction,
+    fetchCalendars,
+    fetchMaturities,
+    fetchSecondaryMarket,
+    fetchFx,
+  ]);
 
   // Continuously poll for upcoming auction updates (faster when data is not yet available)
   const isSpecialTab = !isInstrumentTab(activeType);
@@ -214,7 +241,8 @@ export default function App() {
       : activeType === 'BILLS_OUTLOOK' ||
         activeType === 'NTB_CALENDAR' ||
         activeType === 'MATURITIES' ||
-        activeType === 'BILLS_SECONDARY'
+        activeType === 'BILLS_SECONDARY' ||
+        activeType === 'FX'
       ? 'NTB'
       : activeType;
   const activeNextEntry = nextAuctionData?.byType[scheduleInstrument] ?? null;
@@ -231,20 +259,22 @@ export default function App() {
       void fetchLiveAuctions(false);
       void fetchMaturities();
       void fetchSecondaryMarket();
+      void fetchFx();
     }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [hasPendingAuction, fetchLiveAuctions, fetchMaturities, fetchSecondaryMarket]);
+  }, [hasPendingAuction, fetchLiveAuctions, fetchMaturities, fetchSecondaryMarket, fetchFx]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         void fetchMaturities();
         void fetchSecondaryMarket();
+        void fetchFx();
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [fetchMaturities, fetchSecondaryMarket]);
+  }, [fetchMaturities, fetchSecondaryMarket, fetchFx]);
 
   // Fast automatic retry when any core API payload failed during cold-start
   useEffect(() => {
@@ -349,10 +379,10 @@ export default function App() {
 
   const handleSelectNavType = (type: ActiveTab) => {
     setActiveType(type);
-    const feedEl = document.getElementById('auction-feed');
-    if (feedEl) {
-      feedEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    });
   };
 
   const handleJumpToAuction = (auctionId: string, type: InstrumentType) => {
@@ -393,7 +423,8 @@ export default function App() {
           {/* Upcoming Auction Schedule Sentence (auto-searching & auto-updating) */}
           {activeType !== 'MATURITIES' &&
             activeType !== 'BILLS_SECONDARY' &&
-            activeType !== 'BONDS_SECONDARY' && (
+            activeType !== 'BONDS_SECONDARY' &&
+            activeType !== 'FX' && (
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 px-0.5 text-xs text-slate-600 leading-relaxed">
               <p className="tabular-nums">
                 {!nextAuctionData && isCheckingNext ? (
@@ -489,6 +520,11 @@ export default function App() {
               data={secondaryData}
               isLoading={isLoadingSecondary}
             />
+          ) : activeType === 'FX' ? (
+            <FxMarketView
+              data={fxData}
+              isLoading={isLoadingFx}
+            />
           ) : filteredAuctions.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-lg px-6 py-14 text-center space-y-2">
               <h2 className="font-display text-base font-semibold text-slate-900">
@@ -570,21 +606,6 @@ export default function App() {
           />
         )}
       </main>
-
-      {/* Quiet Institutional Footer */}
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="max-w-[1280px] mx-auto px-3 sm:px-5 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
-          <div>
-            Live NTB &amp; OMO results fetched from the Central Bank of Nigeria (cbn.gov.ng) Government Securities API; FGN Bond results compiled from DMO Nigeria circulars.
-          </div>
-          <a
-            href="#top"
-            className="font-medium text-slate-700 hover:text-slate-950 whitespace-nowrap shrink-0"
-          >
-            Back to latest auction
-          </a>
-        </div>
-      </footer>
     </div>
   );
 }

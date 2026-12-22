@@ -9,6 +9,7 @@ import {
   applyDynamicBondTotalIssuance,
   FGN_BOND_TOTAL_ISSUANCE_BN,
 } from './src/data/bondIssuance.ts';
+import { FALLBACK_FX_SNAPSHOT } from './src/data/fallbackFx.ts';
 import { FALLBACK_SECONDARY_SNAPSHOT } from './src/data/fallbackSnapshots.ts';
 import type {
   AuctionRecord,
@@ -17,6 +18,9 @@ import type {
   BondCalendarTranche,
   BondQuarterCalendar,
   CalendarsApiResponse,
+  FxApiResponse,
+  FxHistoryRow,
+  FxRateQuote,
   InstrumentType,
   MaturitiesApiResponse,
   NtbCalendarRow,
@@ -3962,6 +3966,275 @@ async function getSecondaryMarketData(
   }
 }
 
+const FX_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+let fxCache: { expiresAt: number; payload: FxApiResponse } | null = null;
+let fxInFlight: Promise<FxApiResponse> | null = null;
+
+interface CbnExchangeRateRow {
+  currency?: string;
+  ratedate?: string;
+  buyingrate?: string | number;
+  centralrate?: string | number;
+  sellingrate?: string | number;
+}
+
+function parseCbnFxDate(raw?: string): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  const isoMatch = trimmed.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (isoMatch) return isoMatch[1];
+  return parseCbnDate(trimmed);
+}
+
+async function fetchLiveCbnUsdHistory(): Promise<{
+  official: FxRateQuote;
+  history: FxHistoryRow[];
+} | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12_000);
+    const res = await fetch(`${CBN_BASE}/GetAllExchangeRates`, {
+      signal: controller.signal,
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'Mozilla/5.0 (compatible; NairaAuctions/1.0)',
+      },
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+
+    const rows = (await res.json()) as CbnExchangeRateRow[];
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+
+    const byDate = new Map<string, { date: string; bid: number; mid: number; offer: number }>();
+    for (const row of rows) {
+      const currency = String(row.currency ?? '').trim();
+      if (!/^US\s*DOLLAR$/i.test(currency)) continue;
+
+      const date = parseCbnFxDate(row.ratedate);
+      if (!date) continue;
+
+      const rawBid = parseNumeric(row.buyingrate);
+      const rawMid = parseNumeric(row.centralrate);
+      const rawOffer = parseNumeric(row.sellingrate);
+      if (rawBid <= 0 && rawOffer <= 0) continue;
+
+      const bidVal = rawBid > 0 ? rawBid : rawMid > 0 ? rawMid : rawOffer;
+      const offerVal = rawOffer > 0 ? rawOffer : rawMid > 0 ? rawMid : rawBid;
+      const bid = round2(Math.min(bidVal, offerVal));
+      const offer = round2(Math.max(bidVal, offerVal));
+      const mid = round2(rawMid > 0 ? rawMid : (bid + offer) / 2);
+
+      if (!byDate.has(date)) {
+        byDate.set(date, { date, bid, mid, offer });
+      }
+    }
+
+    const sorted = Array.from(byDate.values())
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 21);
+
+    if (sorted.length === 0) return null;
+
+    const historyWithDeltas: FxHistoryRow[] = sorted.map((row, idx) => {
+      const prev = sorted[idx + 1];
+      const changeNaira = prev ? round2(row.mid - prev.mid) : null;
+      const changePct =
+        prev && prev.mid > 0 ? round2(((row.mid - prev.mid) / prev.mid) * 100) : null;
+      return {
+        ...row,
+        changeNaira,
+        changePct,
+      };
+    });
+
+    const latest = historyWithDeltas[0];
+    const official: FxRateQuote = {
+      bid: latest.bid,
+      offer: latest.offer,
+      mid: latest.mid,
+      spread: round2(latest.offer - latest.bid),
+      asOfDate: latest.date,
+      changeNaira: latest.changeNaira,
+      changePct: latest.changePct,
+      sourceLabel: 'CBN Official Spot Close (NFEM)',
+    };
+
+    return {
+      official,
+      history: historyWithDeltas.slice(0, 20),
+    };
+  } catch (err) {
+    console.warn('Live CBN FX fetch failed:', (err as Error).message);
+    return null;
+  }
+}
+
+function stripHtmlToPlainText(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&#8358;|&\#x20a6;/gi, '₦')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function fetchLiveParallelUsdQuote(): Promise<FxRateQuote | null> {
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  // Primary live parallel market source: ngnrates.com
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8_000);
+    const res = await fetch('https://ngnrates.com/', {
+      signal: controller.signal,
+      headers: {
+        Accept: 'text/html,application/xhtml+xml',
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      },
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const html = await res.text();
+      const text = stripHtmlToPlainText(html);
+      const match = text.match(
+        /USD\s+Rates[\s\S]{0,160}?Black\s+Market\s*₦\s*([\d,]+(?:\.\d+)?)\s*\/\s*([\d,]+(?:\.\d+)?)(?:\s*([+-]?\d+(?:\.\d+)?)%)?/i
+      );
+      if (match) {
+        const rawA = parseNumeric(match[1]);
+        const rawB = parseNumeric(match[2]);
+        const bid = round2(Math.min(rawA, rawB));
+        const offer = round2(Math.max(rawA, rawB));
+        if (bid >= 500 && offer <= 5000 && offer >= bid) {
+          const mid = round2((bid + offer) / 2);
+          const pctRaw = match[3] ? Number.parseFloat(match[3]) : null;
+          const changePct = pctRaw !== null && Number.isFinite(pctRaw) ? round2(pctRaw) : null;
+          const changeNaira =
+            changePct !== null ? round2(mid - mid / (1 + changePct / 100)) : null;
+          return {
+            bid,
+            offer,
+            mid,
+            spread: round2(offer - bid),
+            asOfDate: todayIso,
+            changeNaira,
+            changePct,
+            sourceLabel: 'Lagos Parallel Market (BDC / Street)',
+          };
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('ngnrates parallel FX fetch failed:', (err as Error).message);
+  }
+
+  // Secondary live parallel market fallback: abokiforex.app
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8_000);
+    const res = await fetch('https://abokiforex.app/', {
+      signal: controller.signal,
+      headers: {
+        Accept: 'text/html,application/xhtml+xml',
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      },
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const html = await res.text();
+      const text = stripHtmlToPlainText(html);
+      const match = text.match(
+        /buy\s+1\s+US\s+dollar\s+for\s*₦\s*([\d,]+(?:\.\d+)?)\s+and\s+sell\s+at\s*₦\s*([\d,]+(?:\.\d+)?)/i
+      );
+      if (match) {
+        const rawA = parseNumeric(match[1]);
+        const rawB = parseNumeric(match[2]);
+        const bid = round2(Math.min(rawA, rawB));
+        const offer = round2(Math.max(rawA, rawB));
+        if (bid >= 500 && offer <= 5000 && offer >= bid) {
+          const mid = round2((bid + offer) / 2);
+          return {
+            bid,
+            offer,
+            mid,
+            spread: round2(offer - bid),
+            asOfDate: todayIso,
+            changeNaira: null,
+            changePct: null,
+            sourceLabel: 'Lagos Parallel Market (BDC / Street)',
+          };
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('abokiforex parallel FX fetch failed:', (err as Error).message);
+  }
+
+  return null;
+}
+
+async function getFxMarketData(forceRefresh = false): Promise<FxApiResponse> {
+  if (!forceRefresh && fxCache && Date.now() < fxCache.expiresAt) {
+    return fxCache.payload;
+  }
+  if (!forceRefresh && fxInFlight) {
+    return fxInFlight;
+  }
+
+  const run = (async (): Promise<FxApiResponse> => {
+    const [cbnResult, parallelResult] = await Promise.all([
+      fetchLiveCbnUsdHistory(),
+      fetchLiveParallelUsdQuote(),
+    ]);
+
+    const official = cbnResult?.official ?? FALLBACK_FX_SNAPSHOT.official;
+    const history = cbnResult?.history ?? FALLBACK_FX_SNAPSHOT.history.slice(0, 20);
+    const parallel = parallelResult ?? FALLBACK_FX_SNAPSHOT.parallel;
+
+    const bidGapNaira = round2(parallel.bid - official.bid);
+    const offerGapNaira = round2(parallel.offer - official.offer);
+    const midGapNaira = round2(parallel.mid - official.mid);
+    const midGapPct = official.mid > 0 ? round2((midGapNaira / official.mid) * 100) : 0;
+
+    const payload: FxApiResponse = {
+      fetchedAt: new Date().toISOString(),
+      liveCbnConnected: Boolean(cbnResult),
+      liveParallelConnected: Boolean(parallelResult),
+      official,
+      parallel,
+      premium: {
+        bidGapNaira,
+        offerGapNaira,
+        midGapNaira,
+        midGapPct,
+      },
+      history,
+    };
+
+    fxCache = {
+      expiresAt: Date.now() + FX_CACHE_TTL_MS,
+      payload,
+    };
+
+    return payload;
+  })();
+
+  if (!forceRefresh) {
+    fxInFlight = run;
+  }
+  try {
+    return await run;
+  } finally {
+    if (fxInFlight === run) {
+      fxInFlight = null;
+    }
+  }
+}
+
 async function startServer() {
   const app = express();
 
@@ -4020,6 +4293,17 @@ async function startServer() {
     }
   });
 
+  app.get('/api/fx', async (req, res) => {
+    try {
+      const forceRefresh = req.query.refresh === 'true';
+      const payload = await getFxMarketData(forceRefresh);
+      res.json(payload);
+    } catch (error) {
+      console.error('Error serving /api/fx:', error);
+      res.status(500).json({ error: 'Failed to load USD/NGN FX quotes' });
+    }
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -4044,6 +4328,7 @@ async function startServer() {
           getSecondaryMarketData(false),
           getUpcomingMaturities(false),
           getQuarterlyCalendars(false),
+          getFxMarketData(false),
         ])
       )
       .catch(() => undefined);
