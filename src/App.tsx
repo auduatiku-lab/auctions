@@ -108,7 +108,7 @@ export default function App() {
     getFallbackSecondaryMarket()
   );
   const [isLoadingSecondary, setIsLoadingSecondary] = useState(false);
-  const [activeType, setActiveType] = useState<ActiveTab>('NTB');
+  const [activeType, setActiveType] = useState<ActiveTab>('MATURITIES');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [savedUpdates, setSavedUpdates] = useState<Record<string, AuctionTranche[]>>(

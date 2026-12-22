@@ -6,16 +6,16 @@ interface HeaderProps {
 }
 
 const NAV_ITEMS: Array<{ label: string; value: ActiveTab }> = [
-  { label: 'NTB', value: 'NTB' },
-  { label: 'OMO', value: 'OMO' },
-  { label: 'FGN Bonds', value: 'BOND' },
-  { label: 'Bond Auction Expectation', value: 'BOND_OUTLOOK' },
-  { label: 'Bills Auction Expectation', value: 'BILLS_OUTLOOK' },
-  { label: 'Quarterly NTB Calendar', value: 'NTB_CALENDAR' },
-  { label: 'Quarterly Bond Calendar', value: 'BOND_CALENDAR' },
   { label: 'Upcoming Maturities', value: 'MATURITIES' },
   { label: 'Bills Sec Market', value: 'BILLS_SECONDARY' },
   { label: 'Bonds Sec Market', value: 'BONDS_SECONDARY' },
+  { label: 'NTB', value: 'NTB' },
+  { label: 'OMO', value: 'OMO' },
+  { label: 'FGN Bonds', value: 'BOND' },
+  { label: 'Bills Auction Expectation', value: 'BILLS_OUTLOOK' },
+  { label: 'Bond Auction Expectation', value: 'BOND_OUTLOOK' },
+  { label: 'Quarterly NTB Calendar', value: 'NTB_CALENDAR' },
+  { label: 'Quarterly Bond Calendar', value: 'BOND_CALENDAR' },
 ];
 
 export function Header({
@@ -30,7 +30,7 @@ export function Header({
           href="#top"
           onClick={(e) => {
             e.preventDefault();
-            onSelectType('NTB');
+            onSelectType('MATURITIES');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 rounded-sm"
