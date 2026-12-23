@@ -34,6 +34,7 @@ import {
   getFallbackNextAuction,
   getFallbackSecondaryMarket,
 } from './utils/fallbackData';
+import { fetchLiveFxFromBrowser } from './utils/liveFxClient';
 
 const STORAGE_KEY = 'naira_auctions_user_updates_v1';
 const PAGE_SIZE = 20;
@@ -207,9 +208,18 @@ export default function App() {
       const data = await parseJsonResponse<FxApiResponse>(res);
       if (data.official && data.parallel) {
         setFxData(data);
+        return;
       }
     } catch {
-      // Retain verified FX snapshot on error
+      // Backend /api/fx unavailable (e.g. static deployment): fetch live directly in browser
+    }
+    try {
+      const browserLive = await fetchLiveFxFromBrowser();
+      if (browserLive) {
+        setFxData(browserLive);
+      }
+    } catch {
+      // Retain verified FX snapshot on network error
     } finally {
       setIsLoadingFx(false);
     }

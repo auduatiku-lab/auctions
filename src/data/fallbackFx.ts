@@ -40,7 +40,7 @@ const HISTORY_WITH_DELTAS: FxHistoryRow[] = RAW_OFFICIAL_HISTORY.map((row, idx) 
 });
 
 export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
-  fetchedAt: '2026-12-22T16:15:00.000Z',
+  fetchedAt: '2026-12-23T11:45:00.000Z',
   liveCbnConnected: false,
   liveParallelConnected: false,
   official: {
@@ -54,20 +54,20 @@ export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
     sourceLabel: 'CBN Official Spot Close (NFEM)',
   },
   parallel: {
-    bid: 1523.0,
-    offer: 1535.0,
-    mid: 1529.0,
-    spread: 12.0,
-    asOfDate: '2026-12-22',
-    changeNaira: 3.05,
-    changePct: 0.2,
+    bid: 1490.0,
+    offer: 1510.0,
+    mid: 1500.0,
+    spread: 20.0,
+    asOfDate: '2026-12-23',
+    changeNaira: -15.15,
+    changePct: -1.0,
     sourceLabel: 'Lagos Parallel Market (BDC / Street)',
   },
   premium: {
-    bidGapNaira: 125.41,
-    offerGapNaira: 136.41,
-    midGapNaira: 130.91,
-    midGapPct: 9.36,
+    bidGapNaira: 92.41,
+    offerGapNaira: 111.41,
+    midGapNaira: 101.91,
+    midGapPct: 7.29,
   },
   history: HISTORY_WITH_DELTAS.slice(0, 20),
 };

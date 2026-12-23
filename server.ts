@@ -4081,8 +4081,25 @@ function stripHtmlToPlainText(html: string): string {
     .trim();
 }
 
+function getLagosTodayIso(): string {
+  try {
+    const formatted = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Lagos',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    if (/^\d{4}-\d{2}-\d{2}$/.test(formatted)) {
+      return formatted;
+    }
+  } catch {
+    // Fallback to UTC ISO date
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
 async function fetchLiveParallelUsdQuote(): Promise<FxRateQuote | null> {
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = getLagosTodayIso();
 
   // Primary live parallel market source: ngnrates.com
   try {
