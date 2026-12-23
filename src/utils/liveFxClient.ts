@@ -93,14 +93,44 @@ export async function fetchLiveFxFromBrowser(): Promise<FxApiResponse | null> {
     if (parBid < 500 || parOffer > 5000 || parOffer < parBid) return null;
 
     const parMid = round2((parBid + parOffer) / 2);
+
+    // Track prior trading day's parallel rate locally so DoD stays accurate on static deploys
+    let parChangeNaira: number | null = FALLBACK_FX_SNAPSHOT.parallel.changeNaira;
+    let parChangePct: number | null = FALLBACK_FX_SNAPSHOT.parallel.changePct;
+    try {
+      const storageKey = 'naira_fx_parallel_history_v1';
+      const raw = window.localStorage.getItem(storageKey);
+      const historyMap: Record<string, number> = raw
+        ? (JSON.parse(raw) as Record<string, number>)
+        : { '2026-12-22': 1529.0 };
+      const priorDates = Object.keys(historyMap)
+        .filter((d) => d < updatedDate)
+        .sort((a, b) => b.localeCompare(a));
+      const priorRate = priorDates.length > 0 ? historyMap[priorDates[0]] : null;
+      if (priorRate && priorRate > 0) {
+        parChangeNaira = round2(parMid - priorRate);
+        parChangePct = round2(((parMid - priorRate) / priorRate) * 100);
+      }
+      historyMap[updatedDate] = parMid;
+      // Retain most recent 10 dates
+      const trimmedKeys = Object.keys(historyMap)
+        .sort((a, b) => b.localeCompare(a))
+        .slice(0, 10);
+      const trimmed: Record<string, number> = {};
+      for (const k of trimmedKeys) trimmed[k] = historyMap[k];
+      window.localStorage.setItem(storageKey, JSON.stringify(trimmed));
+    } catch {
+      // Ignore storage errors
+    }
+
     const parallel: FxRateQuote = {
       bid: parBid,
       offer: parOffer,
       mid: parMid,
       spread: round2(parOffer - parBid),
       asOfDate: updatedDate,
-      changeNaira: null,
-      changePct: null,
+      changeNaira: parChangeNaira,
+      changePct: parChangePct,
       sourceLabel: 'Lagos Parallel Market (BDC / Street)',
     };
 

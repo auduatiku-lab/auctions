@@ -155,10 +155,7 @@ export function FxMarketView({ data, isLoading }: FxMarketViewProps) {
                 </span>
               </span>
               <span>
-                vs Official{' '}
-                <span className="font-mono font-semibold text-amber-800">
-                  +₦{premium.offerGapNaira.toFixed(2)} (+{premium.midGapPct.toFixed(2)}%)
-                </span>
+                DoD {formatFxDelta(parallel.changeNaira, parallel.changePct)}
               </span>
             </div>
             <div className="mt-1.5 text-[10.5px] text-slate-500">
