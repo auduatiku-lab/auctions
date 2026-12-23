@@ -4586,6 +4586,7 @@ async function startServer() {
     try {
       const forceRefresh = req.query.refresh === 'true';
       const payload = await getQuarterlyCalendars(forceRefresh);
+      res.setHeader('Cache-Control', 'no-store');
       res.json(payload);
     } catch (error) {
       console.error('Error serving /api/calendars:', error);
@@ -4597,6 +4598,7 @@ async function startServer() {
     try {
       const forceRefresh = req.query.refresh === 'true';
       const payload = await getUpcomingMaturities(forceRefresh);
+      res.setHeader('Cache-Control', 'no-store');
       res.json(payload);
     } catch (error) {
       console.error('Error serving /api/maturities:', error);
@@ -4608,6 +4610,7 @@ async function startServer() {
     try {
       const forceRefresh = req.query.refresh === 'true';
       const payload = await getSecondaryMarketData(forceRefresh);
+      res.setHeader('Cache-Control', 'no-store');
       res.json(payload);
     } catch (error) {
       console.error('Error serving /api/secondary-market:', error);

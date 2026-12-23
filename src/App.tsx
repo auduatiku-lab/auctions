@@ -164,7 +164,9 @@ export default function App() {
 
   const fetchLiveAuctions = useCallback(async (forceRefresh = false) => {
     try {
-      const res = await fetch(`/api/auctions${forceRefresh ? '?refresh=true' : ''}`);
+      const res = await fetch(`/api/auctions${forceRefresh ? '?refresh=true' : ''}`, {
+        cache: 'no-store',
+      });
       const data = await parseJsonResponse<LiveApiResponse>(res);
       if (Array.isArray(data.auctions) && data.auctions.length > 0) {
         setBaseAuctions(data.auctions);
@@ -176,7 +178,7 @@ export default function App() {
 
   const fetchMaturities = useCallback(async () => {
     try {
-      const res = await fetch('/api/maturities');
+      const res = await fetch('/api/maturities', { cache: 'no-store' });
       const data = await parseJsonResponse<MaturitiesApiResponse>(res);
       if (Array.isArray(data.events)) {
         setMaturitiesData(data);
@@ -190,7 +192,7 @@ export default function App() {
 
   const fetchSecondaryMarket = useCallback(async () => {
     try {
-      const res = await fetch('/api/secondary-market');
+      const res = await fetch('/api/secondary-market', { cache: 'no-store' });
       const data = await parseJsonResponse<SecondaryMarketApiResponse>(res);
       if (Array.isArray(data.bills) && data.bills.length > 0) {
         setSecondaryData(data);
@@ -402,6 +404,10 @@ export default function App() {
     setActiveType(type);
     if (type === 'FX') {
       void fetchFx();
+    } else if (type === 'BILLS_SECONDARY' || type === 'BONDS_SECONDARY') {
+      void fetchSecondaryMarket();
+    } else if (type === 'MATURITIES') {
+      void fetchMaturities();
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     window.requestAnimationFrame(() => {
