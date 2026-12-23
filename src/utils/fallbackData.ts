@@ -4,6 +4,7 @@ import {
   FALLBACK_UNEXPIRED_BILLS,
 } from '../data/fallbackSnapshots.ts';
 import { FGN_BOND_TOTAL_ISSUANCE_BN } from '../data/bondIssuance.ts';
+import { SPECIAL_OMO_BILLS } from '../data/specialOmoBills.ts';
 import type {
   CalendarsApiResponse,
   InstrumentType,
@@ -236,6 +237,25 @@ export function getFallbackMaturities(): MaturitiesApiResponse {
       title: `${b.tenor} ${b.type} Maturity`,
       subtitle: `Issued ${formatCompactDateLabel(b.auctionDate)}, ${b.auctionDate.slice(0, 4)}${rateText} · CBN Official Allotment`,
       amountBn: round2(b.allottedBn),
+      basis: 'confirmed',
+    });
+  }
+
+  for (const spec of SPECIAL_OMO_BILLS) {
+    if (spec.maturityDate < windowStart || spec.maturityDate > windowEnd) continue;
+    const alreadyInCbn = events.some(
+      (e) => e.category === 'OMO' && e.date === spec.maturityDate
+    );
+    if (alreadyInCbn) continue;
+    const amountBn = spec.amountBn ? round2(spec.amountBn) : 0;
+    events.push({
+      id: `mat-special-omo-${spec.maturityDate}`,
+      date: spec.maturityDate,
+      category: 'OMO',
+      title: 'Special OMO Maturity',
+      subtitle: spec.subtitle,
+      amountBn,
+      amountRangeLabel: amountBn > 0 ? undefined : 'Undisclosed',
       basis: 'confirmed',
     });
   }

@@ -237,6 +237,7 @@ export interface SecondaryBillQuote {
   tradedVolumeBn: number | null;
   tradedRatePct: number | null;
   quoteSource: 'FMDQ' | 'Curve';
+  isSpecialOmo?: boolean;
   asOfDate: string;
 }
 

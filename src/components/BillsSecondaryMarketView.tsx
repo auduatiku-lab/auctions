@@ -180,7 +180,7 @@ export function BillsSecondaryMarketView({
                               : 'text-amber-800 font-semibold'
                           }
                         >
-                          {bill.type}
+                          {bill.isSpecialOmo ? 'Special OMO' : bill.type}
                         </span>
                         <span className="font-mono tabular-nums">
                           {bill.daysToMaturity}d
@@ -217,11 +217,15 @@ export function BillsSecondaryMarketView({
                           ? formatCompactNairaBn(bill.tradedVolumeBn)
                           : '—'}
                       </div>
-                      {bill.outstandingBn !== null && (
+                      {bill.outstandingBn !== null ? (
                         <div className="text-[7.5px] sm:text-[10px] text-slate-400">
                           Outst. {formatCompactNairaBn(bill.outstandingBn)}
                         </div>
-                      )}
+                      ) : bill.isSpecialOmo ? (
+                        <div className="text-[7.5px] sm:text-[10px] font-sans text-slate-400">
+                          Undisclosed
+                        </div>
+                      ) : null}
                     </td>
                   </tr>
                 );

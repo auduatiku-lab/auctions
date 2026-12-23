@@ -204,13 +204,21 @@ export function UpcomingMaturitiesView({
                       </td>
 
                       <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 align-top text-right whitespace-nowrap">
-                        <div className="font-mono font-bold text-slate-900 tabular-nums">
-                          {isEstimate ? '~' : ''}
-                          {formatCompactNairaBn(event.amountBn)}
-                        </div>
-                        {event.amountRangeLabel && (
-                          <div className="text-[8px] sm:text-[10px] text-slate-500 font-mono tabular-nums mt-0.5">
-                            {event.amountRangeLabel}
+                        {event.amountBn > 0 ? (
+                          <>
+                            <div className="font-mono font-bold text-slate-900 tabular-nums">
+                              {isEstimate ? '~' : ''}
+                              {formatCompactNairaBn(event.amountBn)}
+                            </div>
+                            {event.amountRangeLabel && (
+                              <div className="text-[8px] sm:text-[10px] text-slate-500 font-mono tabular-nums mt-0.5">
+                                {event.amountRangeLabel}
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <div className="font-sans font-medium text-slate-500">
+                            {event.amountRangeLabel ?? 'Undisclosed'}
                           </div>
                         )}
                       </td>

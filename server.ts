@@ -11,6 +11,7 @@ import {
 } from './src/data/bondIssuance.ts';
 import { FALLBACK_FX_SNAPSHOT } from './src/data/fallbackFx.ts';
 import { FALLBACK_SECONDARY_SNAPSHOT } from './src/data/fallbackSnapshots.ts';
+import { SPECIAL_OMO_BILLS } from './src/data/specialOmoBills.ts';
 import type {
   AuctionRecord,
   AuctionTranche,
@@ -2601,6 +2602,26 @@ async function getUpcomingMaturities(forceRefresh = false): Promise<MaturitiesAp
     }
   }
 
+  // 1b. Active CBN Special / Bilateral OMO Maturities (off-API Thursday maturities from institutional registry)
+  for (const spec of SPECIAL_OMO_BILLS) {
+    if (spec.maturityDate < windowStart || spec.maturityDate > windowEnd) continue;
+    const alreadyInCbn = events.some(
+      (e) => e.category === 'OMO' && e.date === spec.maturityDate
+    );
+    if (alreadyInCbn) continue;
+    const amountBn = spec.amountBn ? round2(spec.amountBn) : 0;
+    events.push({
+      id: `mat-special-omo-${spec.maturityDate}`,
+      date: spec.maturityDate,
+      category: 'OMO',
+      title: 'Special OMO Maturity',
+      subtitle: spec.subtitle,
+      amountBn,
+      amountRangeLabel: amountBn > 0 ? undefined : 'Undisclosed',
+      basis: 'confirmed',
+    });
+  }
+
   // 2. Semi-Annual FGN Bond Coupons (and any FGN Bond Principal Redemptions) in the rolling 21-day window
   const latestBondOutstanding = getLatestBondOutstandingMap(livePayload.auctions);
   const startYear = Number(windowStart.slice(0, 4));
@@ -3788,6 +3809,40 @@ async function getSecondaryMarketData(
       tradedVolumeBn: null,
       tradedRatePct: null,
       quoteSource: 'Curve',
+      asOfDate,
+    });
+  }
+
+  // 4c. Append unexpired CBN Special / Bilateral OMO bills (interpolated along live FMDQ OMO curve)
+  for (const spec of SPECIAL_OMO_BILLS) {
+    if (spec.maturityDate <= todayIso) continue;
+    const key = `OMO|${spec.maturityDate}`;
+    if (seenBillKeys.has(key)) continue;
+    seenBillKeys.add(key);
+
+    const dtm = Math.max(1, isoDiffDays(todayIso, spec.maturityDate));
+    const interpDisc = interpolateCurve(omoCurve, dtm) ?? interpolateCurve(ntbCurve, dtm);
+    if (interpDisc === null) continue;
+    const closingDiscount = round2(interpDisc);
+    const closingYield = computeTrueYield(closingDiscount, dtm);
+    const halfSpread = 0.20;
+
+    billQuotes.push({
+      id: `sec-bill-special-omo-${spec.maturityDate}`,
+      security: formatBillSecurityLabel('OMO', spec.maturityDate),
+      type: 'OMO',
+      maturityDate: spec.maturityDate,
+      daysToMaturity: dtm,
+      bidDiscount: round2(closingDiscount + halfSpread),
+      offerDiscount: round2(Math.max(0.05, closingDiscount - halfSpread)),
+      closingDiscount,
+      closingYield,
+      changeBps: null,
+      outstandingBn: spec.amountBn ?? null,
+      tradedVolumeBn: null,
+      tradedRatePct: null,
+      quoteSource: 'Curve',
+      isSpecialOmo: true,
       asOfDate,
     });
   }

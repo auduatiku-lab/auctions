@@ -899,6 +899,24 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "asOfDate": "2026-12-21"
     },
     {
+      "id": "sec-bill-special-omo-2027-01-07",
+      "security": "OMO 07-Jan-27",
+      "type": "OMO",
+      "maturityDate": "2027-01-07",
+      "daysToMaturity": 17,
+      "bidDiscount": 19.9,
+      "offerDiscount": 19.5,
+      "closingDiscount": 19.7,
+      "closingYield": 19.88,
+      "changeBps": null,
+      "outstandingBn": null,
+      "tradedVolumeBn": null,
+      "tradedRatePct": null,
+      "quoteSource": "Curve",
+      "isSpecialOmo": true,
+      "asOfDate": "2026-12-21"
+    },
+    {
       "id": "sec-bill-omo-2027-01-12",
       "security": "OMO 12-Jan-27",
       "type": "OMO",
@@ -930,6 +948,24 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
+      "asOfDate": "2026-12-21"
+    },
+    {
+      "id": "sec-bill-special-omo-2027-01-14",
+      "security": "OMO 14-Jan-27",
+      "type": "OMO",
+      "maturityDate": "2027-01-14",
+      "daysToMaturity": 24,
+      "bidDiscount": 19.85,
+      "offerDiscount": 19.45,
+      "closingDiscount": 19.65,
+      "closingYield": 19.91,
+      "changeBps": null,
+      "outstandingBn": null,
+      "tradedVolumeBn": null,
+      "tradedRatePct": null,
+      "quoteSource": "Curve",
+      "isSpecialOmo": true,
       "asOfDate": "2026-12-21"
     },
     {
@@ -981,6 +1017,24 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
+      "asOfDate": "2026-12-21"
+    },
+    {
+      "id": "sec-bill-special-omo-2027-01-28",
+      "security": "OMO 28-Jan-27",
+      "type": "OMO",
+      "maturityDate": "2027-01-28",
+      "daysToMaturity": 38,
+      "bidDiscount": 19.49,
+      "offerDiscount": 19.09,
+      "closingDiscount": 19.29,
+      "closingYield": 19.69,
+      "changeBps": null,
+      "outstandingBn": null,
+      "tradedVolumeBn": null,
+      "tradedRatePct": null,
+      "quoteSource": "Curve",
+      "isSpecialOmo": true,
       "asOfDate": "2026-12-21"
     },
     {
