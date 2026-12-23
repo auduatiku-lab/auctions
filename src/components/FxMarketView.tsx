@@ -288,73 +288,73 @@ export function FxMarketView({ data, isLoading }: FxMarketViewProps) {
         <div className="w-full">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
-                <th className="py-2 pl-2.5 sm:pl-4 pr-1.5">Market Window</th>
-                <th className="py-2 px-1.5 text-right whitespace-nowrap">Bid</th>
-                <th className="py-2 px-1.5 text-right whitespace-nowrap">Offer</th>
-                <th className="py-2 px-1.5 text-right whitespace-nowrap">Spread</th>
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-[8.5px] sm:text-[10.5px] font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
+                <th className="py-2 pl-2 sm:pl-4 pr-1 sm:pr-1.5">Market Window</th>
+                <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">Bid</th>
+                <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">Offer</th>
+                <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">Spread</th>
                 <th className="py-2 pl-1.5 pr-2.5 sm:pr-4 text-right whitespace-nowrap hidden sm:table-cell">
                   As Of
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-[10.5px] sm:text-[11px] lg:text-xs font-mono tabular-nums">
+            <tbody className="divide-y divide-slate-100 text-[9px] sm:text-[11px] lg:text-xs font-mono tabular-nums tracking-[-0.015em] sm:tracking-normal">
               <tr className="hover:bg-slate-50/80 transition-colors">
-                <td className="py-2.5 pl-2.5 sm:pl-4 pr-1.5 font-sans">
-                  <div className="font-semibold text-slate-900">
+                <td className="py-2 sm:py-2.5 pl-2 sm:pl-4 pr-1 sm:pr-1.5 font-sans">
+                  <div className="font-semibold text-slate-900 leading-snug">
                     Official Spot Close (CBN / NFEM)
                   </div>
                 </td>
-                <td className="py-2.5 px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
+                <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
                   {formatFxRate(official.bid)}
                 </td>
-                <td className="py-2.5 px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
+                <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
                   {formatFxRate(official.offer)}
                 </td>
-                <td className="py-2.5 px-1.5 text-right text-slate-600 whitespace-nowrap">
+                <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 text-right text-slate-600 whitespace-nowrap">
                   ₦{official.spread.toFixed(2)}
                 </td>
-                <td className="py-2.5 pl-1.5 pr-2.5 sm:pr-4 text-right text-slate-500 whitespace-nowrap hidden sm:table-cell">
+                <td className="py-2 sm:py-2.5 pl-1.5 pr-2.5 sm:pr-4 text-right text-slate-500 whitespace-nowrap hidden sm:table-cell">
                   {formatShortDate(official.asOfDate)}
                 </td>
               </tr>
 
               <tr className="hover:bg-slate-50/80 transition-colors">
-                <td className="py-2.5 pl-2.5 sm:pl-4 pr-1.5 font-sans">
-                  <div className="font-semibold text-slate-900">
+                <td className="py-2 sm:py-2.5 pl-2 sm:pl-4 pr-1 sm:pr-1.5 font-sans">
+                  <div className="font-semibold text-slate-900 leading-snug">
                     Parallel Market (Lagos BDC / Street)
                   </div>
                 </td>
-                <td className="py-2.5 px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
+                <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
                   {formatFxRate(parallel.bid)}
                 </td>
-                <td className="py-2.5 px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
+                <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
                   {formatFxRate(parallel.offer)}
                 </td>
-                <td className="py-2.5 px-1.5 text-right text-slate-600 whitespace-nowrap">
+                <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 text-right text-slate-600 whitespace-nowrap">
                   ₦{parallel.spread.toFixed(2)}
                 </td>
-                <td className="py-2.5 pl-1.5 pr-2.5 sm:pr-4 text-right text-slate-500 whitespace-nowrap hidden sm:table-cell">
+                <td className="py-2 sm:py-2.5 pl-1.5 pr-2.5 sm:pr-4 text-right text-slate-500 whitespace-nowrap hidden sm:table-cell">
                   {formatShortDate(parallel.asOfDate)}
                 </td>
               </tr>
 
               <tr className="bg-amber-50/35">
-                <td className="py-2.5 pl-2.5 sm:pl-4 pr-1.5 font-sans">
-                  <div className="font-semibold text-amber-900">
+                <td className="py-2 sm:py-2.5 pl-2 sm:pl-4 pr-1 sm:pr-1.5 font-sans">
+                  <div className="font-semibold text-amber-900 leading-snug">
                     Parallel vs Official Premium
                   </div>
                 </td>
-                <td className="py-2.5 px-1.5 text-right font-semibold text-amber-800 whitespace-nowrap">
+                <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 text-right font-semibold text-amber-800 whitespace-nowrap">
                   +₦{premium.bidGapNaira.toFixed(2)}
                 </td>
-                <td className="py-2.5 px-1.5 text-right font-semibold text-amber-800 whitespace-nowrap">
+                <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 text-right font-semibold text-amber-800 whitespace-nowrap">
                   +₦{premium.offerGapNaira.toFixed(2)}
                 </td>
-                <td className="py-2.5 px-1.5 text-right font-semibold text-amber-800 whitespace-nowrap">
+                <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 text-right font-semibold text-amber-800 whitespace-nowrap">
                   +{premium.midGapPct.toFixed(2)}%
                 </td>
-                <td className="py-2.5 pl-1.5 pr-2.5 sm:pr-4 text-right text-slate-500 whitespace-nowrap hidden sm:table-cell">
+                <td className="py-2 sm:py-2.5 pl-1.5 pr-2.5 sm:pr-4 text-right text-slate-500 whitespace-nowrap hidden sm:table-cell">
                   Spread
                 </td>
               </tr>
@@ -377,33 +377,33 @@ export function FxMarketView({ data, isLoading }: FxMarketViewProps) {
         <div className="w-full">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
-                <th className="py-2 pl-2.5 sm:pl-4 pr-1.5 whitespace-nowrap">Date</th>
-                <th className="py-2 px-1.5 text-right whitespace-nowrap">Bid (₦/$)</th>
-                <th className="py-2 px-1.5 text-right whitespace-nowrap">Offer (₦/$)</th>
-                <th className="py-2 pl-1.5 pr-2.5 sm:pr-4 text-right whitespace-nowrap">
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-[8.5px] sm:text-[10.5px] font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
+                <th className="py-2 pl-2 sm:pl-4 pr-1 sm:pr-1.5 whitespace-nowrap">Date</th>
+                <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">Bid (₦/$)</th>
+                <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">Offer (₦/$)</th>
+                <th className="py-2 pl-1 sm:pl-1.5 pr-2 sm:pr-4 text-right whitespace-nowrap">
                   Daily Chg
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-[10.5px] sm:text-[11px] lg:text-xs font-mono tabular-nums">
+            <tbody className="divide-y divide-slate-100 text-[9px] sm:text-[11px] lg:text-xs font-mono tabular-nums tracking-[-0.015em] sm:tracking-normal">
               {history.map((row) => (
                 <tr key={row.date} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="py-2 pl-2.5 sm:pl-4 pr-1.5 whitespace-nowrap">
+                  <td className="py-2 pl-2 sm:pl-4 pr-1 sm:pr-1.5 whitespace-nowrap">
                     <span className="font-semibold text-slate-900">
                       {formatShortDate(row.date)}
                     </span>
-                    <span className="ml-1.5 font-sans text-[10px] text-slate-500">
+                    <span className="ml-1 sm:ml-1.5 font-sans text-[8.5px] sm:text-[10px] text-slate-500">
                       {getWeekdayShort(row.date)}
                     </span>
                   </td>
-                  <td className="py-2 px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
+                  <td className="py-2 px-1 sm:px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
                     {formatFxRate(row.bid)}
                   </td>
-                  <td className="py-2 px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
+                  <td className="py-2 px-1 sm:px-1.5 text-right font-semibold text-slate-900 whitespace-nowrap">
                     {formatFxRate(row.offer)}
                   </td>
-                  <td className="py-2 pl-1.5 pr-2.5 sm:pr-4 text-right whitespace-nowrap">
+                  <td className="py-2 pl-1 sm:pl-1.5 pr-2 sm:pr-4 text-right whitespace-nowrap">
                     {formatFxDelta(row.changeNaira, row.changePct)}
                   </td>
                 </tr>

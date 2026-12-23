@@ -246,37 +246,56 @@ export function AuctionFeedCard({
       <div className="w-full">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/50 text-[10px] sm:text-[10.5px] lg:text-[11px] font-medium text-slate-500">
-              <th scope="col" className="py-1.5 pl-2.5 sm:pl-3.5 pr-1 whitespace-nowrap">
+            <tr className="border-b border-slate-100 bg-slate-50/50 text-[7px] sm:text-[10.5px] lg:text-[11px] leading-tight font-medium text-slate-500">
+              <th scope="col" className="py-1.5 pl-1.5 sm:pl-3.5 pr-0.5 sm:pr-1 sm:whitespace-nowrap">
                 {auction.type === 'BOND' ? 'Security' : 'Tenor'}
               </th>
-              <th scope="col" className="py-1.5 px-1 sm:px-1.5 whitespace-nowrap">
-                Maturity
+              <th scope="col" className="py-1.5 px-0.5 sm:px-1.5 sm:whitespace-nowrap">
+                <span className="sm:hidden">Mat.</span>
+                <span className="hidden sm:inline">Maturity</span>
               </th>
-              <th scope="col" className="py-1.5 px-1 sm:px-1.5 text-right whitespace-nowrap">
-                Offered
+              <th scope="col" className="py-1.5 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
+                <span className="sm:hidden">Off.</span>
+                <span className="hidden sm:inline">Offered</span>
               </th>
-              <th scope="col" className="py-1.5 px-1 sm:px-1.5 text-right whitespace-nowrap">
-                Subscr.
+              <th scope="col" className="py-1.5 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
+                <span className="sm:hidden">Sub.</span>
+                <span className="hidden sm:inline">Subscr.</span>
               </th>
-              <th scope="col" className="py-1.5 px-1 sm:px-1.5 text-right whitespace-nowrap">
-                Allotted
+              <th scope="col" className="py-1.5 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
+                <span className="sm:hidden">Allot.</span>
+                <span className="hidden sm:inline">Allotted</span>
               </th>
-              <th scope="col" className="py-1.5 px-1 sm:px-1.5 text-right whitespace-nowrap">
-                Cover
+              <th scope="col" className="py-1.5 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
+                <span className="sm:hidden">Cov.</span>
+                <span className="hidden sm:inline">Cover</span>
               </th>
-              <th scope="col" className="py-1.5 px-1 sm:px-1.5 text-right whitespace-nowrap">
-                {auction.type === 'BOND' ? 'Marginal' : 'Stop'}
+              <th scope="col" className="py-1.5 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
+                {auction.type === 'BOND' ? (
+                  <>
+                    <span className="sm:hidden">Marg.</span>
+                    <span className="hidden sm:inline">Marginal</span>
+                  </>
+                ) : (
+                  'Stop'
+                )}
               </th>
-              <th scope="col" className="py-1.5 px-1 sm:px-1.5 text-right whitespace-nowrap">
+              <th scope="col" className="py-1.5 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
                 Chg
               </th>
-              <th scope="col" className="py-1.5 pl-1 sm:pl-1.5 pr-2.5 sm:pr-3.5 text-right whitespace-nowrap">
-                {auction.type === 'BOND' ? 'Issuance' : 'Yield'}
+              <th scope="col" className="py-1.5 pl-0.5 sm:pl-1.5 pr-1.5 sm:pr-3.5 text-right whitespace-nowrap">
+                {auction.type === 'BOND' ? (
+                  <>
+                    <span className="sm:hidden">Iss.</span>
+                    <span className="hidden sm:inline">Issuance</span>
+                  </>
+                ) : (
+                  'Yield'
+                )}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-[10.5px] sm:text-[11px] lg:text-xs">
+          <tbody className="divide-y divide-slate-100 text-[7.5px] sm:text-[11px] lg:text-xs tracking-[-0.03em] sm:tracking-normal">
             {auction.tranches.map((tranche) => {
               const totalTrancheAllot =
                 tranche.allottedBn !== null
@@ -294,70 +313,70 @@ export function AuctionFeedCard({
                   key={`${auction.id}-${tranche.tenor}-${tranche.securityName ?? ''}`}
                   className="hover:bg-slate-50/70 transition-colors duration-100"
                 >
-                  <td className="py-1.5 pl-2.5 sm:pl-3.5 pr-1">
+                  <td className="py-1.5 pl-1.5 sm:pl-3.5 pr-0.5 sm:pr-1 align-top">
                     {tranche.securityName ? (
                       <div className="leading-tight">
-                        <div className="font-medium text-slate-900 tracking-tight whitespace-nowrap">
+                        <div className="font-medium text-slate-900 tracking-tight sm:whitespace-nowrap">
                           {tranche.securityName}
                         </div>
-                        <div className="text-[9.5px] sm:text-[10.5px] text-slate-500 whitespace-nowrap">
+                        <div className="text-[7px] sm:text-[10.5px] text-slate-500 sm:whitespace-nowrap">
                           {tranche.tenor}
                           {tranche.issueType ? ` · ${tranche.issueType}` : ''}
                         </div>
                       </div>
                     ) : (
-                      <span className="font-medium text-slate-900 whitespace-nowrap">
+                      <span className="font-medium text-slate-900 sm:whitespace-nowrap">
                         {tranche.tenor}
                       </span>
                     )}
                   </td>
-                  <td className="py-1.5 px-1 sm:px-1.5 text-slate-600 font-mono text-[10px] sm:text-[10.5px] lg:text-[11px] tabular-nums whitespace-nowrap">
+                  <td className="py-1.5 px-0.5 sm:px-1.5 align-top text-slate-600 font-mono text-[7px] sm:text-[10.5px] lg:text-[11px] tabular-nums sm:whitespace-nowrap leading-tight">
                     {formatShortDate(tranche.maturityDate)}
                   </td>
-                  <td className="py-1.5 px-1 sm:px-1.5 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">
+                  <td className="py-1.5 px-0.5 sm:px-1.5 align-top text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">
                     {formatCompactNairaBn(tranche.offeredBn)}
                   </td>
-                  <td className="py-1.5 px-1 sm:px-1.5 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">
+                  <td className="py-1.5 px-0.5 sm:px-1.5 align-top text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">
                     {tranche.subscribedBn !== null ? (
                       formatCompactNairaBn(tranche.subscribedBn)
                     ) : (
-                      <span className="font-sans text-[10px] text-slate-400">Pending</span>
+                      <span className="font-sans text-[7px] sm:text-[10px] text-slate-400">Pending</span>
                     )}
                   </td>
-                  <td className="py-1.5 px-1 sm:px-1.5 text-right font-mono font-medium text-slate-900 tabular-nums whitespace-nowrap">
+                  <td className="py-1.5 px-0.5 sm:px-1.5 align-top text-right font-mono font-medium text-slate-900 tabular-nums whitespace-nowrap">
                     {totalTrancheAllot !== null ? (
                       <>
                         {formatCompactNairaBn(totalTrancheAllot)}
                         {tranche.nonCompetitiveBn ? (
                           <span
                             title={`Includes ${formatNairaBn(tranche.nonCompetitiveBn)} non-competitive allotment`}
-                            className="text-[9px] text-slate-400 ml-0.5"
+                            className="text-[7px] sm:text-[9px] text-slate-400 ml-0.5"
                           >
                             *
                           </span>
                         ) : null}
                       </>
                     ) : (
-                      <span className="font-sans text-[10px] font-normal text-slate-400">
+                      <span className="font-sans text-[7px] sm:text-[10px] font-normal text-slate-400">
                         Pending
                       </span>
                     )}
                   </td>
-                  <td className="py-1.5 px-1 sm:px-1.5 text-right font-mono text-[10px] sm:text-[10.5px] lg:text-[11px] text-slate-600 tabular-nums whitespace-nowrap">
+                  <td className="py-1.5 px-0.5 sm:px-1.5 align-top text-right font-mono text-[7px] sm:text-[10.5px] lg:text-[11px] text-slate-600 tabular-nums whitespace-nowrap">
                     {cover !== null ? `${cover.toFixed(2)}x` : '—'}
                   </td>
-                  <td className="py-1.5 px-1 sm:px-1.5 text-right font-mono font-semibold text-slate-900 tabular-nums whitespace-nowrap">
+                  <td className="py-1.5 px-0.5 sm:px-1.5 align-top text-right font-mono font-semibold text-slate-900 tabular-nums whitespace-nowrap">
                     {tranche.stopRate !== null ? (
                       `${tranche.stopRate.toFixed(
                         auction.type === 'BOND' && tranche.stopRate % 0.01 !== 0 ? 3 : 2
                       )}%`
                     ) : (
-                      <span className="font-sans text-[10px] font-medium text-amber-800">
+                      <span className="font-sans text-[7px] sm:text-[10px] font-medium text-amber-800">
                         Pending
                       </span>
                     )}
                   </td>
-                  <td className="py-1.5 px-1 sm:px-1.5 text-right font-mono text-[10px] sm:text-[10.5px] lg:text-[11px] tabular-nums whitespace-nowrap">
+                  <td className="py-1.5 px-0.5 sm:px-1.5 align-top text-right font-mono text-[7px] sm:text-[10.5px] lg:text-[11px] tabular-nums whitespace-nowrap">
                     <span
                       className={
                         tranche.rateChangeBps === null
@@ -373,7 +392,7 @@ export function AuctionFeedCard({
                     </span>
                   </td>
                   <td
-                    className="py-1.5 pl-1 sm:pl-1.5 pr-2.5 sm:pr-3.5 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap"
+                    className="py-1.5 pl-0.5 sm:pl-1.5 pr-1.5 sm:pr-3.5 align-top text-right font-mono text-slate-700 tabular-nums whitespace-nowrap"
                     title={
                       auction.type === 'BOND' && tranche.securityName
                         ? `Cumulative total issuance outstanding for ${tranche.securityName} after this auction`
@@ -562,8 +581,8 @@ export function AuctionFeedCard({
       )}
 
       {/* Footer Strip */}
-      <div className="px-4 sm:px-5 py-2.5 bg-slate-50/40 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-slate-600 truncate max-w-full sm:max-w-[60%]">
+      <div className="px-3 sm:px-5 py-2.5 bg-slate-50/40 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+        <p className="text-[11px] sm:text-xs text-slate-600 leading-snug sm:truncate max-w-full sm:max-w-[60%]">
           {auction.summary}
         </p>
         <div className="flex items-center gap-4 shrink-0">

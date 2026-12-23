@@ -205,23 +205,30 @@ export function QuarterlyNtbCalendarView({
       <div className="w-full">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
-              <th className="py-2 pl-2.5 sm:pl-4 pr-1 whitespace-nowrap">Date</th>
-              <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">91d</th>
-              <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">182d</th>
-              <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">364d</th>
-              <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">Offer</th>
+            <tr className="border-b border-slate-200 bg-slate-50/70 text-[7px] sm:text-[10.5px] leading-tight font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
+              <th className="py-2 pl-1.5 sm:pl-4 pr-0.5 sm:pr-1 whitespace-nowrap">Date</th>
+              <th className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">91d</th>
+              <th className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">182d</th>
+              <th className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">364d</th>
+              <th className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">Offer</th>
               {showMaturingCol && (
-                <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">Maturing</th>
+                <th className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
+                  <span className="sm:hidden">Mat.</span>
+                  <span className="hidden sm:inline">Maturing</span>
+                </th>
               )}
-              <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">Allotted</th>
-              <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">364d Stop</th>
-              <th className="py-2 pl-1 sm:pl-1.5 pr-2.5 sm:pr-4 text-right whitespace-nowrap">
-                Status
+              <th className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
+                <span className="sm:hidden">Allot.</span>
+                <span className="hidden sm:inline">Allotted</span>
+              </th>
+              <th className="py-2 px-0.5 sm:px-1.5 text-right sm:whitespace-nowrap">364d Stop</th>
+              <th className="py-2 pl-0.5 sm:pl-1.5 pr-1.5 sm:pr-4 text-right whitespace-nowrap">
+                <span className="sm:hidden">Stat.</span>
+                <span className="hidden sm:inline">Status</span>
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-[10.5px] sm:text-[11px] lg:text-xs">
+          <tbody className="divide-y divide-slate-100 text-[7.5px] sm:text-[11px] lg:text-xs tracking-[-0.03em] sm:tracking-normal">
             {activeQuarter.rows.map((row) => {
               const isUpcoming = row.status !== 'completed';
               return (
@@ -233,45 +240,45 @@ export function QuarterlyNtbCalendarView({
                       : 'hover:bg-slate-50/80 transition-colors'
                   }
                 >
-                  <td className="py-2 pl-2.5 sm:pl-4 pr-1 align-top">
-                    <div className="font-semibold text-slate-900 whitespace-nowrap">
+                  <td className="py-2 pl-1.5 sm:pl-4 pr-0.5 sm:pr-1 align-top leading-tight">
+                    <div className="font-semibold text-slate-900 sm:whitespace-nowrap">
                       {formatShortDate(row.auctionDate)}
                     </div>
-                    <div className="text-[9.5px] sm:text-[10.5px] text-slate-500 whitespace-nowrap">
+                    <div className="text-[7px] sm:text-[10.5px] text-slate-500 sm:whitespace-nowrap">
                       Settles {formatShortDate(row.settlementDate)}
                       {row.revisedAddition && (
-                        <span className="ml-1 text-amber-700 font-medium">· Added</span>
+                        <span className="ml-0.5 sm:ml-1 text-amber-700 font-medium">· Added</span>
                       )}
                     </div>
                   </td>
-                  <td className="py-2 px-1 sm:px-1.5 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                  <td className="py-2 px-0.5 sm:px-1.5 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                     {formatCompactBn(row.offer91Bn)}
                   </td>
-                  <td className="py-2 px-1 sm:px-1.5 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                  <td className="py-2 px-0.5 sm:px-1.5 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                     {formatCompactBn(row.offer182Bn)}
                   </td>
-                  <td className="py-2 px-1 sm:px-1.5 text-right font-mono tabular-nums text-slate-900 font-medium whitespace-nowrap">
+                  <td className="py-2 px-0.5 sm:px-1.5 align-top text-right font-mono tabular-nums text-slate-900 font-medium whitespace-nowrap">
                     {formatCompactBn(row.offer364Bn)}
                   </td>
-                  <td className="py-2 px-1 sm:px-1.5 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                  <td className="py-2 px-0.5 sm:px-1.5 align-top text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
                     {formatCompactBn(row.totalOfferBn)}
                   </td>
                   {showMaturingCol && (
-                    <td className="py-2 px-1 sm:px-1.5 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                    <td className="py-2 px-0.5 sm:px-1.5 align-top text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
                       {row.maturingTotalBn !== null
                         ? formatCompactBn(row.maturingTotalBn)
                         : '—'}
                     </td>
                   )}
-                  <td className="py-2 px-1 sm:px-1.5 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                  <td className="py-2 px-0.5 sm:px-1.5 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                     {row.actualAllottedBn !== null
                       ? formatCompactBn(row.actualAllottedBn)
                       : '—'}
                   </td>
-                  <td className="py-2 px-1 sm:px-1.5 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                  <td className="py-2 px-0.5 sm:px-1.5 align-top text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
                     {row.stopRate364 !== null ? `${row.stopRate364.toFixed(2)}%` : '—'}
                   </td>
-                  <td className="py-2 pl-1 sm:pl-1.5 pr-2.5 sm:pr-4 text-right whitespace-nowrap text-[10px] sm:text-[11px]">
+                  <td className="py-2 pl-0.5 sm:pl-1.5 pr-1.5 sm:pr-4 align-top text-right whitespace-nowrap text-[7.5px] sm:text-[11px]">
                     {renderStatus(row.status)}
                   </td>
                 </tr>
@@ -279,36 +286,36 @@ export function QuarterlyNtbCalendarView({
             })}
           </tbody>
           <tfoot>
-            <tr className="border-t border-slate-200 bg-slate-50 font-mono text-[10.5px] sm:text-[11px] lg:text-xs font-bold text-slate-900 tabular-nums">
-              <td className="py-2 pl-2.5 sm:pl-4 pr-1 font-sans text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-600">
+            <tr className="border-t border-slate-200 bg-slate-50 font-mono text-[7.5px] sm:text-[11px] lg:text-xs font-bold text-slate-900 tabular-nums tracking-[-0.03em] sm:tracking-normal">
+              <td className="py-2 pl-1.5 sm:pl-4 pr-0.5 sm:pr-1 font-sans text-[7.5px] sm:text-[11px] uppercase tracking-normal sm:tracking-wider text-slate-600">
                 Total
               </td>
-              <td className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">
+              <td className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
                 {formatCompactBn(activeQuarter.totalOffer91Bn)}
               </td>
-              <td className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">
+              <td className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
                 {formatCompactBn(activeQuarter.totalOffer182Bn)}
               </td>
-              <td className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">
+              <td className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
                 {formatCompactBn(activeQuarter.totalOffer364Bn)}
               </td>
-              <td className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">
+              <td className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
                 {formatNairaBn(activeQuarter.totalOfferBn)}
               </td>
               {showMaturingCol && (
-                <td className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap text-slate-700">
+                <td className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap text-slate-700">
                   {activeQuarter.totalMaturingBn !== null
                     ? formatNairaBn(activeQuarter.totalMaturingBn)
                     : '—'}
                 </td>
               )}
-              <td className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">
+              <td className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">
                 {activeQuarter.totalAllottedBn > 0
                   ? formatNairaBn(activeQuarter.totalAllottedBn)
                   : '—'}
               </td>
-              <td className="py-2 px-1 sm:px-1.5 text-right text-slate-400">—</td>
-              <td className="py-2 pl-1 sm:pl-1.5 pr-2.5 sm:pr-4 text-right font-sans text-[10px] sm:text-[11px] font-medium text-slate-500 whitespace-nowrap">
+              <td className="py-2 px-0.5 sm:px-1.5 text-right text-slate-400">—</td>
+              <td className="py-2 pl-0.5 sm:pl-1.5 pr-1.5 sm:pr-4 text-right font-sans text-[7.5px] sm:text-[11px] font-medium text-slate-500 whitespace-nowrap">
                 {completedCount}/{activeQuarter.rows.length}
               </td>
             </tr>

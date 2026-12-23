@@ -145,17 +145,17 @@ export function UpcomingMaturitiesView({
       <div className="w-full">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
-              <th className="py-2 pl-2.5 sm:pl-4 pr-1.5 whitespace-nowrap">Date</th>
-              <th className="py-2 px-1.5 whitespace-nowrap">Type</th>
-              <th className="py-2 px-1.5">Maturity / Inflow &amp; Event</th>
-              <th className="py-2 px-1.5 text-right whitespace-nowrap">Expected</th>
-              <th className="py-2 pl-1.5 pr-2.5 sm:pr-4 text-right whitespace-nowrap">
+            <tr className="border-b border-slate-200 bg-slate-50/70 text-[8.5px] sm:text-[10.5px] font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
+              <th className="py-2 pl-1.5 sm:pl-4 pr-1 sm:pr-1.5 whitespace-nowrap">Date</th>
+              <th className="py-2 px-1 sm:px-1.5 whitespace-nowrap">Type</th>
+              <th className="py-2 px-1 sm:px-1.5">Maturity / Inflow &amp; Event</th>
+              <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">Expected</th>
+              <th className="py-2 pl-1 sm:pl-1.5 pr-1.5 sm:pr-4 text-right whitespace-nowrap">
                 Basis
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-[10.5px] sm:text-[11px] lg:text-xs">
+          <tbody className="divide-y divide-slate-100 text-[9px] sm:text-[11px] lg:text-xs tracking-[-0.015em] sm:tracking-normal">
             {mergedRows.length === 0 ? (
               <tr>
                 <td
@@ -181,41 +181,41 @@ export function UpcomingMaturitiesView({
                           : 'hover:bg-slate-50/80 transition-colors'
                       }
                     >
-                      <td className="py-2.5 pl-2.5 sm:pl-4 pr-1.5 align-top whitespace-nowrap">
+                      <td className="py-2 sm:py-2.5 pl-1.5 sm:pl-4 pr-1 sm:pr-1.5 align-top whitespace-nowrap">
                         <div className="font-mono font-semibold text-slate-900 tabular-nums">
                           {formatShortDate(event.date)}
                         </div>
-                        <div className="text-[9.5px] sm:text-[10.5px] text-slate-500">
+                        <div className="text-[8.5px] sm:text-[10.5px] text-slate-500">
                           {getWeekdayShort(event.date)}
                         </div>
                       </td>
 
-                      <td className="py-2.5 px-1.5 align-top whitespace-nowrap">
+                      <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 align-top whitespace-nowrap">
                         <span className={catMeta.className}>{catMeta.label}</span>
                       </td>
 
-                      <td className="py-2.5 px-1.5 align-top">
-                        <div className="font-semibold text-slate-900 leading-snug">
+                      <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 align-top min-w-0">
+                        <div className="font-semibold text-slate-900 leading-snug break-words">
                           {event.title}
                         </div>
-                        <div className="text-[10px] sm:text-[11px] text-slate-500 leading-snug mt-0.5">
+                        <div className="text-[8.5px] sm:text-[11px] text-slate-500 leading-snug mt-0.5 break-words">
                           {event.subtitle}
                         </div>
                       </td>
 
-                      <td className="py-2.5 px-1.5 align-top text-right whitespace-nowrap">
+                      <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 align-top text-right whitespace-nowrap">
                         <div className="font-mono font-bold text-slate-900 tabular-nums">
                           {isEstimate ? '~' : ''}
                           {formatCompactNairaBn(event.amountBn)}
                         </div>
                         {event.amountRangeLabel && (
-                          <div className="text-[9.5px] sm:text-[10px] text-slate-500 font-mono tabular-nums mt-0.5">
+                          <div className="text-[8px] sm:text-[10px] text-slate-500 font-mono tabular-nums mt-0.5">
                             {event.amountRangeLabel}
                           </div>
                         )}
                       </td>
 
-                      <td className="py-2.5 pl-1.5 pr-2.5 sm:pr-4 align-top text-right whitespace-nowrap text-[10px] sm:text-[11px]">
+                      <td className="py-2 sm:py-2.5 pl-1 sm:pl-1.5 pr-1.5 sm:pr-4 align-top text-right whitespace-nowrap text-[8.5px] sm:text-[11px]">
                         {renderBasis(event.basis)}
                       </td>
                     </tr>
@@ -236,35 +236,35 @@ export function UpcomingMaturitiesView({
                         : 'bg-slate-50/45 hover:bg-slate-100/60 transition-colors'
                     }
                   >
-                      <td className="py-2.5 pl-2.5 sm:pl-4 pr-1.5 align-top whitespace-nowrap">
+                      <td className="py-2 sm:py-2.5 pl-1.5 sm:pl-4 pr-1 sm:pr-1.5 align-top whitespace-nowrap">
                         <div className="font-mono font-semibold text-slate-900 tabular-nums">
                           {ev.dateLabel ?? formatShortDate(ev.date)}
                         </div>
-                        <div className="text-[9.5px] sm:text-[10.5px] text-slate-500">
+                        <div className="text-[8.5px] sm:text-[10.5px] text-slate-500">
                           {getWeekdayShort(ev.date)}
                         </div>
                       </td>
 
-                      <td className="py-2.5 px-1.5 align-top whitespace-nowrap">
+                      <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 align-top whitespace-nowrap">
                         <span className={catMeta.className}>{catMeta.label}</span>
                       </td>
 
-                      <td className="py-2.5 px-1.5 align-top">
-                        <div className="font-semibold text-slate-900 leading-snug">
+                      <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 align-top min-w-0">
+                        <div className="font-semibold text-slate-900 leading-snug break-words">
                           {ev.title}
                         </div>
-                        <div className="text-[10px] sm:text-[11px] text-slate-500 leading-snug mt-0.5">
+                        <div className="text-[8.5px] sm:text-[11px] text-slate-500 leading-snug mt-0.5 break-words">
                           {ev.subtitle}
                         </div>
                       </td>
 
-                      <td className="py-2.5 px-1.5 align-top text-right whitespace-nowrap">
+                      <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 align-top text-right whitespace-nowrap">
                         <div className="font-mono font-semibold text-slate-700 tabular-nums">
                           {ev.metricLabel ?? '—'}
                         </div>
                       </td>
 
-                      <td className="py-2.5 pl-1.5 pr-2.5 sm:pr-4 align-top text-right whitespace-nowrap text-[10px] sm:text-[11px]">
+                      <td className="py-2 sm:py-2.5 pl-1 sm:pl-1.5 pr-1.5 sm:pr-4 align-top text-right whitespace-nowrap text-[8.5px] sm:text-[11px]">
                         {renderBasis(ev.basis)}
                       </td>
                     </tr>
@@ -274,20 +274,20 @@ export function UpcomingMaturitiesView({
           </tbody>
           {data.events.length > 0 && (
             <tfoot>
-              <tr className="border-t border-slate-200 bg-slate-50 font-mono text-[10.5px] sm:text-[11px] lg:text-xs font-bold text-slate-900 tabular-nums">
+              <tr className="border-t border-slate-200 bg-slate-50 font-mono text-[9px] sm:text-[11px] lg:text-xs font-bold text-slate-900 tabular-nums">
                 <td
                   colSpan={3}
-                  className="py-2.5 pl-2.5 sm:pl-4 pr-1.5 font-sans text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-600"
+                  className="py-2 sm:py-2.5 pl-1.5 sm:pl-4 pr-1 sm:pr-1.5 font-sans text-[8.5px] sm:text-[11px] uppercase tracking-normal sm:tracking-wider text-slate-600"
                 >
                   8-Week Inflow Total
-                  <span className="ml-2 font-mono font-normal normal-case tracking-normal text-slate-500">
+                  <span className="ml-1.5 sm:ml-2 font-mono font-normal normal-case tracking-normal text-slate-500">
                     ({data.events.length} {data.events.length === 1 ? 'inflow' : 'inflows'})
                   </span>
                 </td>
-                <td className="py-2.5 px-1.5 text-right whitespace-nowrap">
+                <td className="py-2 sm:py-2.5 px-1 sm:px-1.5 text-right whitespace-nowrap">
                   {formatNairaBn(data.totals.allBn)}
                 </td>
-                <td className="py-2.5 pl-1.5 pr-2.5 sm:pr-4 text-right font-sans text-[10px] sm:text-[11px] font-medium text-slate-500 whitespace-nowrap">
+                <td className="py-2 sm:py-2.5 pl-1 sm:pl-1.5 pr-1.5 sm:pr-4 text-right font-sans text-[8.5px] sm:text-[11px] font-medium text-slate-500 whitespace-nowrap">
                   {data.totals.estimatedBn > 0
                     ? `${formatCompactNairaBn(data.totals.confirmedBn)} fixed`
                     : 'All fixed'}

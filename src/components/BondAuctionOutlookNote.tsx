@@ -146,7 +146,7 @@ export function BondAuctionOutlookNote() {
           </div>
 
           {/* Expected Clearing Yields Table */}
-          <div className="px-4 sm:px-5 pt-4 pb-3">
+          <div className="px-2.5 sm:px-5 pt-4 pb-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
               <h3 className="text-xs font-semibold text-slate-900">
                 Expected Marginal Clearing Rates by Security
@@ -159,19 +159,19 @@ export function BondAuctionOutlookNote() {
             <div className="w-full">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-y border-slate-200 text-[10px] sm:text-[10.5px] font-medium text-slate-500">
-                    <th className="py-1.5 pr-1.5 font-medium">Security</th>
-                    <th className="py-1.5 px-1 text-right font-medium whitespace-nowrap">Offer</th>
-                    <th className="py-1.5 px-1 text-right font-medium whitespace-nowrap">
+                  <tr className="border-y border-slate-200 text-[8px] sm:text-[10.5px] leading-tight font-medium text-slate-500">
+                    <th className="py-1.5 pr-1 sm:pr-1.5 font-medium">Security</th>
+                    <th className="py-1.5 px-0.5 sm:px-1 text-right font-medium whitespace-nowrap">Offer</th>
+                    <th className="py-1.5 px-0.5 sm:px-1 text-right font-medium whitespace-nowrap">
                       Nov 16
                     </th>
-                    <th className="py-1.5 px-1 text-right font-medium whitespace-nowrap">
+                    <th className="py-1.5 px-0.5 sm:px-1 text-right font-medium whitespace-nowrap">
                       Sec.
                     </th>
-                    <th className="py-1.5 px-1 text-right font-medium whitespace-nowrap">
+                    <th className="py-1.5 px-0.5 sm:px-1 text-right font-medium sm:whitespace-nowrap">
                       Expected
                     </th>
-                    <th className="py-1.5 px-1 text-right font-medium whitespace-nowrap">
+                    <th className="py-1.5 pl-0.5 sm:px-1 text-right font-medium sm:whitespace-nowrap">
                       Base Call
                     </th>
                     <th className="py-1.5 pl-2 font-medium hidden lg:table-cell">
@@ -179,35 +179,35 @@ export function BondAuctionOutlookNote() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-[10.5px] sm:text-[11px] lg:text-xs">
+                <tbody className="divide-y divide-slate-100 text-[8.5px] sm:text-[11px] lg:text-xs tracking-[-0.02em] sm:tracking-normal">
                   {BOND_FORECASTS.map((row) => (
                     <tr key={row.security} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-2 pr-1.5 align-top">
-                        <div className="font-semibold text-slate-900 tracking-tight whitespace-nowrap">
+                      <td className="py-2 pr-1 sm:pr-1.5 align-top min-w-0">
+                        <div className="font-semibold text-slate-900 tracking-tight sm:whitespace-nowrap">
                           {row.security}
                         </div>
-                        <div className="text-[10px] text-slate-500 whitespace-nowrap">
+                        <div className="text-[8px] sm:text-[10px] text-slate-500 leading-snug sm:whitespace-nowrap">
                           {row.subtitle}
                         </div>
-                        <div className="text-[10px] text-slate-600 mt-1 leading-snug lg:hidden">
+                        <div className="text-[8px] sm:text-[10px] text-slate-600 mt-1 leading-snug lg:hidden">
                           {row.driver}
                         </div>
                       </td>
-                      <td className="py-2 px-1 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap align-top">
+                      <td className="py-2 px-0.5 sm:px-1 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap align-top">
                         {row.offer}
                       </td>
-                      <td className="py-2 px-1 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap align-top">
+                      <td className="py-2 px-0.5 sm:px-1 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap align-top">
                         {row.novStop}
                       </td>
-                      <td className="py-2 px-1 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap align-top">
+                      <td className="py-2 px-0.5 sm:px-1 text-right font-mono tabular-nums text-slate-600 sm:whitespace-nowrap align-top leading-tight">
                         {row.secondary}
                       </td>
-                      <td className="py-2 px-1 text-right font-mono tabular-nums font-medium text-slate-800 whitespace-nowrap align-top">
+                      <td className="py-2 px-0.5 sm:px-1 text-right font-mono tabular-nums font-medium text-slate-800 sm:whitespace-nowrap align-top leading-tight">
                         {row.expectedRange.replace(/\s*–\s*/g, '–')}
                       </td>
-                      <td className="py-2 px-1 text-right font-mono tabular-nums whitespace-nowrap align-top">
+                      <td className="py-2 pl-0.5 sm:px-1 text-right font-mono tabular-nums whitespace-nowrap align-top">
                         <div className="font-semibold text-slate-950">{row.baseCall}</div>
-                        <div className="text-[10px] text-amber-700">{row.deltaBps}</div>
+                        <div className="text-[7.5px] sm:text-[10px] text-amber-700">{row.deltaBps}</div>
                       </td>
                       <td className="py-2 pl-2 text-[11px] text-slate-600 leading-snug align-top hidden lg:table-cell max-w-[340px]">
                         {row.driver}

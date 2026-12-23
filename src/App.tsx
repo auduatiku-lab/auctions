@@ -441,7 +441,7 @@ export default function App() {
         onSelectType={handleSelectNavType}
       />
 
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-2 sm:px-4 pt-4 pb-12 space-y-6">
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-1.5 sm:px-4 pt-2.5 sm:pt-4 pb-10 sm:pb-12 space-y-5 sm:space-y-6">
         {/* Chronological Auction Feed Workspace */}
         <section id="auction-feed" className="space-y-5 scroll-mt-20">
           {/* Upcoming Auction Schedule Sentence (auto-searching & auto-updating) */}

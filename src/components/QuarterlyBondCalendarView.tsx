@@ -240,18 +240,21 @@ export function QuarterlyBondCalendarView({
       <div className="w-full">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
-              <th className="py-2 pl-2.5 sm:pl-4 pr-1.5 whitespace-nowrap">Date</th>
-              <th className="py-2 px-1.5 sm:px-2.5">Securities &amp; Offer</th>
-              <th className="py-2 px-1.5 sm:px-2 text-right whitespace-nowrap">Offer</th>
-              <th className="py-2 px-1.5 sm:px-2 text-right whitespace-nowrap">Allotted</th>
-              <th className="py-2 px-1.5 sm:px-2 text-right whitespace-nowrap">Rate</th>
-              <th className="py-2 pl-1.5 sm:pl-2 pr-2.5 sm:pr-4 text-right whitespace-nowrap">
+            <tr className="border-b border-slate-200 bg-slate-50/70 text-[7.5px] sm:text-[10.5px] leading-tight font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
+              <th className="py-2 pl-1.5 sm:pl-4 pr-1 sm:pr-1.5 whitespace-nowrap">Date</th>
+              <th className="py-2 px-1 sm:px-2.5">Securities &amp; Offer</th>
+              <th className="py-2 px-1 sm:px-2 text-right whitespace-nowrap">Offer</th>
+              <th className="py-2 px-1 sm:px-2 text-right whitespace-nowrap">
+                <span className="sm:hidden">Allot.</span>
+                <span className="hidden sm:inline">Allotted</span>
+              </th>
+              <th className="py-2 px-1 sm:px-2 text-right whitespace-nowrap">Rate</th>
+              <th className="py-2 pl-1 sm:pl-2 pr-1.5 sm:pr-4 text-right whitespace-nowrap">
                 Status
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 text-[10.5px] sm:text-[11px] lg:text-xs">
+          <tbody className="divide-y divide-slate-200 text-[8px] sm:text-[11px] lg:text-xs tracking-[-0.02em] sm:tracking-normal">
             {activeQuarter.rows.map((row) => {
               const isHighlight = row.status !== 'completed';
               return (
@@ -263,34 +266,34 @@ export function QuarterlyBondCalendarView({
                       : 'hover:bg-slate-50/80 transition-colors'
                   }
                 >
-                  <td className="py-2.5 pl-2.5 sm:pl-4 pr-1.5 align-top whitespace-nowrap">
+                  <td className="py-2 sm:py-2.5 pl-1.5 sm:pl-4 pr-1 sm:pr-1.5 align-top sm:whitespace-nowrap leading-tight">
                     <div className="font-semibold text-slate-900">
                       {formatShortDate(row.auctionDate)}
                     </div>
-                    <div className="text-[9.5px] sm:text-[10.5px] text-slate-500 mt-0.5">
+                    <div className="text-[7.5px] sm:text-[10.5px] text-slate-500 mt-0.5">
                       Settles {formatShortDate(row.settlementDate)}
                     </div>
                     {row.revised && (
-                      <div className="text-[9.5px] sm:text-[10.5px] font-medium text-amber-700 mt-0.5">
+                      <div className="text-[7.5px] sm:text-[10.5px] font-medium text-amber-700 mt-0.5">
                         Revised
                       </div>
                     )}
                   </td>
 
-                  <td className="py-2.5 px-1.5 sm:px-2.5 align-top">
+                  <td className="py-2 sm:py-2.5 px-1 sm:px-2.5 align-top min-w-0">
                     <div className="space-y-1">
                       {row.tranches.map((tr) => (
                         <div
                           key={`${row.auctionDate}-${tr.securityName}`}
-                          className="flex items-baseline justify-between gap-2 text-[10.5px] sm:text-[11px] lg:text-xs"
+                          className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0 sm:gap-2 text-[8px] sm:text-[11px] lg:text-xs leading-tight"
                         >
-                          <span className="font-medium text-slate-800 tracking-tight whitespace-nowrap">
+                          <span className="font-medium text-slate-800 tracking-tight sm:whitespace-nowrap">
                             {tr.securityName}
                           </span>
                           <span className="font-mono tabular-nums text-slate-600 whitespace-nowrap">
                             {formatCompactBn(tr.offeredBn)}
                             {tr.marginalRate !== null && tr.marginalRate !== undefined && (
-                              <span className="ml-1.5 text-slate-900 font-semibold">
+                              <span className="ml-1 sm:ml-1.5 text-slate-900 font-semibold">
                                 @{tr.marginalRate.toFixed(2)}%
                               </span>
                             )}
@@ -300,23 +303,23 @@ export function QuarterlyBondCalendarView({
                     </div>
                   </td>
 
-                  <td className="py-2.5 px-1.5 sm:px-2 align-top text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                  <td className="py-2 sm:py-2.5 px-1 sm:px-2 align-top text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
                     {formatNairaBn(row.totalOfferBn)}
                   </td>
 
-                  <td className="py-2.5 px-1.5 sm:px-2 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                  <td className="py-2 sm:py-2.5 px-1 sm:px-2 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                     {row.actualAllottedBn !== null
                       ? formatNairaBn(row.actualAllottedBn)
                       : '—'}
                   </td>
 
-                  <td className="py-2.5 px-1.5 sm:px-2 align-top text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                  <td className="py-2 sm:py-2.5 px-1 sm:px-2 align-top text-right font-mono tabular-nums font-medium text-slate-900 sm:whitespace-nowrap leading-tight">
                     {row.marginalRateRange
                       ? row.marginalRateRange.replace(/\s*–\s*/g, '–')
                       : '—'}
                   </td>
 
-                  <td className="py-2.5 pl-1.5 sm:pl-2 pr-2.5 sm:pr-4 align-top text-right whitespace-nowrap text-[10px] sm:text-[11px]">
+                  <td className="py-2 sm:py-2.5 pl-1 sm:pl-2 pr-1.5 sm:pr-4 align-top text-right whitespace-nowrap text-[8px] sm:text-[11px]">
                     {renderStatus(row.status)}
                   </td>
                 </tr>
@@ -324,24 +327,24 @@ export function QuarterlyBondCalendarView({
             })}
           </tbody>
           <tfoot>
-            <tr className="border-t border-slate-200 bg-slate-50 font-mono text-[10.5px] sm:text-[11px] lg:text-xs font-bold text-slate-900 tabular-nums">
-              <td className="py-2 pl-2.5 sm:pl-4 pr-1.5 font-sans text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-600">
+            <tr className="border-t border-slate-200 bg-slate-50 font-mono text-[8px] sm:text-[11px] lg:text-xs font-bold text-slate-900 tabular-nums tracking-[-0.02em] sm:tracking-normal">
+              <td className="py-2 pl-1.5 sm:pl-4 pr-1 sm:pr-1.5 font-sans text-[8px] sm:text-[11px] uppercase tracking-normal sm:tracking-wider text-slate-600">
                 Total
               </td>
-              <td className="py-2 px-1.5 sm:px-2.5 font-sans text-[10px] sm:text-[11px] font-medium text-slate-500">
+              <td className="py-2 px-1 sm:px-2.5 font-sans text-[8px] sm:text-[11px] font-medium text-slate-500">
                 {activeQuarter.rows.reduce((s, r) => s + r.tranches.length, 0)} tranches across{' '}
                 {activeQuarter.rows.length} auctions
               </td>
-              <td className="py-2 px-1.5 sm:px-2 text-right whitespace-nowrap">
+              <td className="py-2 px-1 sm:px-2 text-right whitespace-nowrap">
                 {formatNairaBn(activeQuarter.totalOfferBn)}
               </td>
-              <td className="py-2 px-1.5 sm:px-2 text-right whitespace-nowrap">
+              <td className="py-2 px-1 sm:px-2 text-right whitespace-nowrap">
                 {activeQuarter.totalAllottedBn > 0
                   ? formatNairaBn(activeQuarter.totalAllottedBn)
                   : '—'}
               </td>
-              <td className="py-2 px-1.5 sm:px-2 text-right text-slate-400">—</td>
-              <td className="py-2 pl-1.5 sm:pl-2 pr-2.5 sm:pr-4 text-right font-sans text-[10px] sm:text-[11px] font-medium text-slate-500 whitespace-nowrap">
+              <td className="py-2 px-1 sm:px-2 text-right text-slate-400">—</td>
+              <td className="py-2 pl-1 sm:pl-2 pr-1.5 sm:pr-4 text-right font-sans text-[8px] sm:text-[11px] font-medium text-slate-500 whitespace-nowrap">
                 {completedCount}/{activeQuarter.rows.length}
               </td>
             </tr>
@@ -352,43 +355,43 @@ export function QuarterlyBondCalendarView({
       {/* Per-Security Quarter Summary */}
       {securityTotals.length > 0 && (
         <div className="border-t border-slate-200">
-          <div className="px-3 sm:px-5 py-2.5 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-1">
-            <h3 className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+          <div className="px-2.5 sm:px-5 py-2.5 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-1">
+            <h3 className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               {activeQuarter.label} Supply by Bond Line
             </h3>
-            <span className="text-[10.5px] text-slate-500">
+            <span className="text-[10px] sm:text-[10.5px] text-slate-500">
               Scheduled offer vs. cumulative quarter allotment
             </span>
           </div>
           <div className="w-full">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-100 text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
-                  <th className="py-1.5 pl-2.5 sm:pl-4 pr-1.5">Security</th>
-                  <th className="py-1.5 px-1.5 text-right whitespace-nowrap">Tenders</th>
-                  <th className="py-1.5 px-1.5 text-right whitespace-nowrap">Offered</th>
-                  <th className="py-1.5 px-1.5 text-right whitespace-nowrap">Allotted</th>
-                  <th className="py-1.5 pl-1.5 pr-2.5 sm:pr-4 text-right whitespace-nowrap">
+                <tr className="border-b border-slate-100 text-[8px] sm:text-[10.5px] font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
+                  <th className="py-1.5 pl-1.5 sm:pl-4 pr-1 sm:pr-1.5">Security</th>
+                  <th className="py-1.5 px-1 sm:px-1.5 text-right whitespace-nowrap">Tenders</th>
+                  <th className="py-1.5 px-1 sm:px-1.5 text-right whitespace-nowrap">Offered</th>
+                  <th className="py-1.5 px-1 sm:px-1.5 text-right whitespace-nowrap">Allotted</th>
+                  <th className="py-1.5 pl-1 sm:pl-1.5 pr-1.5 sm:pr-4 text-right whitespace-nowrap">
                     Latest Rate
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-[10.5px] sm:text-[11px] lg:text-xs">
+              <tbody className="divide-y divide-slate-100 text-[8.5px] sm:text-[11px] lg:text-xs tracking-[-0.02em] sm:tracking-normal">
                 {securityTotals.map((item) => (
                   <tr key={item.securityName} className="hover:bg-slate-50/70">
-                    <td className="py-1.5 pl-2.5 sm:pl-4 pr-1.5 font-medium text-slate-900 tracking-tight whitespace-nowrap">
+                    <td className="py-1.5 pl-1.5 sm:pl-4 pr-1 sm:pr-1.5 font-medium text-slate-900 tracking-tight sm:whitespace-nowrap">
                       {item.securityName}
                     </td>
-                    <td className="py-1.5 px-1.5 text-right font-mono tabular-nums text-slate-600">
+                    <td className="py-1.5 px-1 sm:px-1.5 text-right font-mono tabular-nums text-slate-600">
                       {item.sessions}
                     </td>
-                    <td className="py-1.5 px-1.5 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                    <td className="py-1.5 px-1 sm:px-1.5 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
                       {formatCompactBn(item.totalOfferBn)}
                     </td>
-                    <td className="py-1.5 px-1.5 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                    <td className="py-1.5 px-1 sm:px-1.5 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                       {item.hasAllotted ? formatCompactBn(item.totalAllottedBn) : '—'}
                     </td>
-                    <td className="py-1.5 pl-1.5 pr-2.5 sm:pr-4 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                    <td className="py-1.5 pl-1 sm:pl-1.5 pr-1.5 sm:pr-4 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
                       {item.latestMarginalRate !== null
                         ? `${item.latestMarginalRate.toFixed(2)}%`
                         : '—'}

@@ -136,24 +136,24 @@ export function BillsSecondaryMarketView({
       <div className="w-full">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-normal sm:tracking-wider text-slate-500">
-              <th className="py-2 pl-2.5 sm:pl-4 pr-1.5 whitespace-nowrap">Security</th>
-              <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">
+            <tr className="border-b border-slate-200 bg-slate-50/70 text-[8px] sm:text-[10.5px] font-semibold uppercase leading-tight tracking-normal sm:tracking-wider text-slate-500">
+              <th className="py-2 pl-1.5 sm:pl-4 pr-1 sm:pr-1.5 whitespace-nowrap">Security</th>
+              <th className="py-2 px-0.5 sm:px-1.5 text-right sm:whitespace-nowrap">
                 Bid / Offer
               </th>
-              <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">
+              <th className="py-2 px-0.5 sm:px-1.5 text-right sm:whitespace-nowrap">
                 Close / Traded
               </th>
-              <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">
+              <th className="py-2 px-0.5 sm:px-1.5 text-right sm:whitespace-nowrap">
                 True Yield
               </th>
-              <th className="py-2 px-1 sm:px-1.5 text-right whitespace-nowrap">1D Chg</th>
-              <th className="py-2 pl-1 sm:pl-1.5 pr-2.5 sm:pr-4 text-right whitespace-nowrap">
+              <th className="py-2 px-0.5 sm:px-1.5 text-right whitespace-nowrap">1D Chg</th>
+              <th className="py-2 pl-0.5 sm:pl-1.5 pr-1.5 sm:pr-4 text-right sm:whitespace-nowrap">
                 Vol / Outst.
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-[10.5px] sm:text-[11px] lg:text-xs">
+          <tbody className="divide-y divide-slate-100 text-[8.5px] sm:text-[11px] lg:text-xs tracking-[-0.02em] sm:tracking-normal">
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-10 px-4 text-center text-xs text-slate-500">
@@ -168,11 +168,11 @@ export function BillsSecondaryMarketView({
                     key={bill.id}
                     className="hover:bg-slate-50/80 transition-colors"
                   >
-                    <td className="py-2 pl-2.5 sm:pl-4 pr-1.5 align-top whitespace-nowrap">
+                    <td className="py-2 pl-1.5 sm:pl-4 pr-1 sm:pr-1.5 align-top whitespace-nowrap">
                       <div className="font-semibold text-slate-900 font-mono tabular-nums">
                         {bill.security}
                       </div>
-                      <div className="text-[9.5px] sm:text-[10.5px] text-slate-500 flex items-center gap-1.5">
+                      <div className="text-[8px] sm:text-[10.5px] text-slate-500 flex items-center gap-1 sm:gap-1.5">
                         <span
                           className={
                             isNtb
@@ -191,32 +191,34 @@ export function BillsSecondaryMarketView({
                       </div>
                     </td>
 
-                    <td className="py-2 px-1 sm:px-1.5 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
-                      <span>{bill.bidDiscount.toFixed(2)}%</span>
-                      <span className="text-slate-400"> / </span>
-                      <span>{bill.offerDiscount.toFixed(2)}%</span>
+                    <td className="py-2 px-0.5 sm:px-1.5 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap leading-tight">
+                      <span className="block sm:inline">{bill.bidDiscount.toFixed(2)}%</span>
+                      <span className="hidden sm:inline text-slate-400"> / </span>
+                      <span className="block sm:inline text-slate-500 sm:text-slate-700">
+                        {bill.offerDiscount.toFixed(2)}%
+                      </span>
                     </td>
 
-                    <td className="py-2 px-1 sm:px-1.5 align-top text-right font-mono tabular-nums font-bold text-slate-900 whitespace-nowrap">
+                    <td className="py-2 px-0.5 sm:px-1.5 align-top text-right font-mono tabular-nums font-bold text-slate-900 whitespace-nowrap">
                       {bill.closingDiscount.toFixed(2)}%
                     </td>
 
-                    <td className="py-2 px-1 sm:px-1.5 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                    <td className="py-2 px-0.5 sm:px-1.5 align-top text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                       {bill.closingYield.toFixed(2)}%
                     </td>
 
-                    <td className="py-2 px-1 sm:px-1.5 align-top text-right font-mono tabular-nums whitespace-nowrap">
+                    <td className="py-2 px-0.5 sm:px-1.5 align-top text-right font-mono tabular-nums whitespace-nowrap">
                       {renderBpsChange(bill.changeBps)}
                     </td>
 
-                    <td className="py-2 pl-1 sm:pl-1.5 pr-2.5 sm:pr-4 align-top text-right font-mono tabular-nums whitespace-nowrap">
+                    <td className="py-2 pl-0.5 sm:pl-1.5 pr-1.5 sm:pr-4 align-top text-right font-mono tabular-nums whitespace-nowrap">
                       <div className="text-slate-700">
                         {bill.tradedVolumeBn !== null
                           ? formatCompactNairaBn(bill.tradedVolumeBn)
                           : '—'}
                       </div>
                       {bill.outstandingBn !== null && (
-                        <div className="text-[9.5px] sm:text-[10px] text-slate-400">
+                        <div className="text-[7.5px] sm:text-[10px] text-slate-400">
                           Outst. {formatCompactNairaBn(bill.outstandingBn)}
                         </div>
                       )}
