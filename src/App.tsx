@@ -135,7 +135,9 @@ export default function App() {
       setIsRefreshingCalendars(true);
     }
     try {
-      const res = await fetch(`/api/calendars${forceRefresh ? '?refresh=true' : ''}`);
+      const res = await fetch(`/api/calendars${forceRefresh ? '?refresh=true' : ''}`, {
+        cache: 'no-store',
+      });
       const data = await parseJsonResponse<CalendarsApiResponse>(res);
       if (Array.isArray(data.ntbQuarters) && data.ntbQuarters.length > 0) {
         setCalendarsData(data);
@@ -150,7 +152,9 @@ export default function App() {
 
   const fetchNextAuction = useCallback(async (forceRefresh = false) => {
     try {
-      const res = await fetch(`/api/next-auction${forceRefresh ? '?refresh=true' : ''}`);
+      const res = await fetch(`/api/next-auction${forceRefresh ? '?refresh=true' : ''}`, {
+        cache: 'no-store',
+      });
       const data = await parseJsonResponse<NextAuctionApiResponse>(res);
       if (data.byType) {
         setNextAuctionData(data);
@@ -269,12 +273,20 @@ export default function App() {
     const intervalMs = hasPendingAuction ? 2 * 60 * 1000 : 5 * 60 * 1000;
     const timer = window.setInterval(() => {
       void fetchLiveAuctions(false);
+      void fetchCalendars(false);
       void fetchMaturities();
       void fetchSecondaryMarket();
       void fetchFx();
     }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [hasPendingAuction, fetchLiveAuctions, fetchMaturities, fetchSecondaryMarket, fetchFx]);
+  }, [
+    hasPendingAuction,
+    fetchLiveAuctions,
+    fetchCalendars,
+    fetchMaturities,
+    fetchSecondaryMarket,
+    fetchFx,
+  ]);
 
   // Stream live intraday USD/NGN updates every 60s while viewing the FX tab
   useEffect(() => {
@@ -290,6 +302,9 @@ export default function App() {
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
+        void fetchLiveAuctions(false);
+        void fetchNextAuction(false);
+        void fetchCalendars(false);
         void fetchMaturities();
         void fetchSecondaryMarket();
         void fetchFx();
@@ -297,7 +312,14 @@ export default function App() {
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [fetchMaturities, fetchSecondaryMarket, fetchFx]);
+  }, [
+    fetchLiveAuctions,
+    fetchNextAuction,
+    fetchCalendars,
+    fetchMaturities,
+    fetchSecondaryMarket,
+    fetchFx,
+  ]);
 
   // Fast automatic retry when any core API payload failed during cold-start
   useEffect(() => {
@@ -408,6 +430,15 @@ export default function App() {
       void fetchSecondaryMarket();
     } else if (type === 'MATURITIES') {
       void fetchMaturities();
+    } else if (type === 'NTB' || type === 'OMO' || type === 'BOND') {
+      void fetchLiveAuctions(false);
+      void fetchNextAuction(false);
+    } else if (type === 'NTB_CALENDAR' || type === 'BOND_CALENDAR') {
+      void fetchCalendars(false);
+    } else if (type === 'BILLS_OUTLOOK' || type === 'BOND_OUTLOOK') {
+      void fetchLiveAuctions(false);
+      void fetchSecondaryMarket();
+      void fetchNextAuction(false);
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     window.requestAnimationFrame(() => {
@@ -518,9 +549,15 @@ export default function App() {
 
           {/* Dedicated Expectation, Calendar, Maturities & Secondary Market Tabs vs Chronological Auction Feed */}
           {activeType === 'BOND_OUTLOOK' ? (
-            <BondAuctionOutlookNote />
+            <BondAuctionOutlookNote
+              auctions={sortedAuctions}
+              secondaryData={secondaryData}
+            />
           ) : activeType === 'BILLS_OUTLOOK' ? (
-            <BillsAuctionOutlookNote />
+            <BillsAuctionOutlookNote
+              auctions={sortedAuctions}
+              secondaryData={secondaryData}
+            />
           ) : activeType === 'NTB_CALENDAR' ? (
             <QuarterlyNtbCalendarView
               quarters={calendarsData?.ntbQuarters ?? []}

@@ -14,7 +14,7 @@ export interface FallbackBillTranche {
 }
 
 export const FALLBACK_CALENDARS_SNAPSHOT: CalendarsApiResponse = {
-  "fetchedAt": "2026-12-21T21:08:52.979Z",
+  "fetchedAt": "2026-12-23T18:25:16.718Z",
   "ntbQuarters": [
     {
       "quarterKey": "2026-Q4",
@@ -27,7 +27,7 @@ export const FALLBACK_CALENDARS_SNAPSHOT: CalendarsApiResponse = {
       "totalOffer364Bn": 5750,
       "totalOfferBn": 7550,
       "totalMaturingBn": null,
-      "totalAllottedBn": 8555.25,
+      "totalAllottedBn": 9838.83,
       "rows": [
         {
           "auctionDate": "2026-10-07",
@@ -183,12 +183,12 @@ export const FALLBACK_CALENDARS_SNAPSHOT: CalendarsApiResponse = {
           "offer364Bn": 800,
           "totalOfferBn": 1000,
           "maturingTotalBn": null,
-          "actualAllottedBn": null,
-          "actualSubscribedBn": null,
-          "stopRate91": null,
-          "stopRate182": null,
-          "stopRate364": null,
-          "status": "upcoming",
+          "actualAllottedBn": 1283.58,
+          "actualSubscribedBn": 4291.02,
+          "stopRate91": 16.49,
+          "stopRate182": 16.66,
+          "stopRate364": 17.72,
+          "status": "completed",
           "revisedAddition": true,
           "note": "Revised Q4 addition"
         }
@@ -795,7 +795,7 @@ export const FALLBACK_CALENDARS_SNAPSHOT: CalendarsApiResponse = {
 };
 
 export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
-  "fetchedAt": "2026-12-23T18:15:02.159Z",
+  "fetchedAt": "2026-12-23T18:25:12.194Z",
   "asOfDate": "2026-12-23",
   "liveFmdqConnected": true,
   "moneyMarket": {
@@ -2590,354 +2590,30 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
 export const FALLBACK_UNEXPIRED_BILLS: FallbackBillTranche[] = [
   {
     "type": "NTB",
-    "auctionDate": "2026-12-16",
-    "maturityDate": "2027-03-18",
+    "auctionDate": "2026-09-23",
+    "maturityDate": "2026-12-24",
     "tenor": "91-Day",
     "daysToMaturity": 91,
-    "allottedBn": 80.01,
-    "stopRate": 16.49
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-12-16",
-    "maturityDate": "2027-06-17",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 58.87,
-    "stopRate": 16.66
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-12-16",
-    "maturityDate": "2027-12-16",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 1946.62,
-    "stopRate": 17.85
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-12-10",
-    "maturityDate": "2027-05-05",
-    "tenor": "166-Day",
-    "daysToMaturity": 166,
-    "allottedBn": 586,
-    "stopRate": 18.32
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-12-10",
-    "maturityDate": "2027-09-07",
-    "tenor": "271-Day",
-    "daysToMaturity": 271,
-    "allottedBn": 1659.95,
-    "stopRate": 17.36
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-12-09",
-    "maturityDate": "2027-03-11",
-    "tenor": "91-Day",
-    "daysToMaturity": 91,
-    "allottedBn": 59.18,
-    "stopRate": 16.34
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-12-09",
-    "maturityDate": "2027-06-10",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 21.97,
-    "stopRate": 16.59
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-12-09",
-    "maturityDate": "2027-12-09",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 1767.78,
-    "stopRate": 17.75
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-12-02",
-    "maturityDate": "2027-03-04",
-    "tenor": "91-Day",
-    "daysToMaturity": 91,
-    "allottedBn": 41.58,
-    "stopRate": 16.29
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-12-02",
-    "maturityDate": "2027-06-03",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 30.9,
-    "stopRate": 16.59
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-12-02",
-    "maturityDate": "2027-12-02",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 1321.77,
-    "stopRate": 16.99
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-12-01",
-    "maturityDate": "2027-05-18",
-    "tenor": "168-Day",
-    "daysToMaturity": 168,
-    "allottedBn": 555.57,
-    "stopRate": 18.14
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-12-01",
-    "maturityDate": "2027-10-19",
-    "tenor": "322-Day",
-    "daysToMaturity": 322,
-    "allottedBn": 1727.02,
-    "stopRate": 16.7
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-11-25",
-    "maturityDate": "2027-02-25",
-    "tenor": "91-Day",
-    "daysToMaturity": 91,
-    "allottedBn": 37.14,
-    "stopRate": 16
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-11-25",
-    "maturityDate": "2027-05-27",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 51.06,
-    "stopRate": 16.14
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-11-25",
-    "maturityDate": "2027-11-25",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 625.08,
-    "stopRate": 16.6
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-11-11",
-    "maturityDate": "2027-05-13",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 22.28,
-    "stopRate": 15.79
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-11-11",
-    "maturityDate": "2027-11-11",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 672.91,
-    "stopRate": 15.89
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-11-10",
-    "maturityDate": "2027-04-13",
-    "tenor": "154-Day",
-    "daysToMaturity": 154,
-    "allottedBn": 280.76,
-    "stopRate": 17.44
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-11-10",
-    "maturityDate": "2027-07-20",
-    "tenor": "252-Day",
-    "daysToMaturity": 252,
-    "allottedBn": 783.5,
-    "stopRate": 16.68
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-11-10",
-    "maturityDate": "2027-10-05",
-    "tenor": "329-Day",
-    "daysToMaturity": 329,
-    "allottedBn": 2789.49,
-    "stopRate": 15.99
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-11-06",
-    "maturityDate": "2027-05-04",
-    "tenor": "179-Day",
-    "daysToMaturity": 179,
-    "allottedBn": 405.62,
-    "stopRate": 17.25
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-11-06",
-    "maturityDate": "2027-08-03",
-    "tenor": "270-Day",
-    "daysToMaturity": 270,
-    "allottedBn": 318.7,
-    "stopRate": 16.54
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-11-04",
-    "maturityDate": "2027-02-04",
-    "tenor": "91-Day",
-    "daysToMaturity": 91,
-    "allottedBn": 22.4,
-    "stopRate": 15.4
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-11-04",
-    "maturityDate": "2027-05-06",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 25.17,
-    "stopRate": 15.79
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-11-04",
-    "maturityDate": "2027-11-04",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 461.84,
-    "stopRate": 15.8
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-11-03",
-    "maturityDate": "2027-03-02",
-    "tenor": "119-Day",
-    "daysToMaturity": 119,
-    "allottedBn": 339.82,
-    "stopRate": 17.77
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-11-03",
-    "maturityDate": "2027-03-09",
-    "tenor": "126-Day",
-    "daysToMaturity": 126,
-    "allottedBn": 247.31,
-    "stopRate": 17.71
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-11-03",
-    "maturityDate": "2027-03-16",
-    "tenor": "133-Day",
-    "daysToMaturity": 133,
-    "allottedBn": 2357.97,
-    "stopRate": 17.67
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-10-29",
-    "maturityDate": "2027-03-02",
-    "tenor": "124-Day",
-    "daysToMaturity": 124,
-    "allottedBn": 42.22,
-    "stopRate": 17.69
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-10-29",
-    "maturityDate": "2027-03-16",
-    "tenor": "138-Day",
-    "daysToMaturity": 138,
-    "allottedBn": 202.71,
-    "stopRate": 17.63
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-10-28",
-    "maturityDate": "2027-01-28",
-    "tenor": "91-Day",
-    "daysToMaturity": 91,
-    "allottedBn": 22.33,
-    "stopRate": 15.4
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-10-28",
-    "maturityDate": "2027-04-29",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 10.45,
-    "stopRate": 15.79
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-10-28",
-    "maturityDate": "2027-10-28",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 38.38,
-    "stopRate": 15.8
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-10-22",
-    "maturityDate": "2027-03-09",
-    "tenor": "138-Day",
-    "daysToMaturity": 138,
-    "allottedBn": 855.24,
-    "stopRate": 17.63
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-10-22",
-    "maturityDate": "2027-04-20",
-    "tenor": "180-Day",
-    "daysToMaturity": 180,
-    "allottedBn": 1773.28,
-    "stopRate": 17.14
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-10-14",
-    "maturityDate": "2027-01-14",
-    "tenor": "91-Day",
-    "daysToMaturity": 91,
-    "allottedBn": 19.52,
+    "allottedBn": 11.03,
     "stopRate": 15.5
   },
   {
-    "type": "NTB",
-    "auctionDate": "2026-10-14",
-    "maturityDate": "2027-04-15",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 29.54,
-    "stopRate": 15.8
+    "type": "OMO",
+    "auctionDate": "2026-08-13",
+    "maturityDate": "2026-12-29",
+    "tenor": "138-Day",
+    "daysToMaturity": 138,
+    "allottedBn": 2154.15,
+    "stopRate": 20.01
   },
   {
-    "type": "NTB",
-    "auctionDate": "2026-10-14",
-    "maturityDate": "2027-10-14",
-    "tenor": "365-Day",
-    "daysToMaturity": 365,
-    "allottedBn": 220,
-    "stopRate": 15.9
+    "type": "OMO",
+    "auctionDate": "2026-08-26",
+    "maturityDate": "2027-01-05",
+    "tenor": "132-Day",
+    "daysToMaturity": 132,
+    "allottedBn": 2183.1,
+    "stopRate": 19.65
   },
   {
     "type": "NTB",
@@ -2950,156 +2626,57 @@ export const FALLBACK_UNEXPIRED_BILLS: FallbackBillTranche[] = [
   },
   {
     "type": "NTB",
-    "auctionDate": "2026-10-07",
-    "maturityDate": "2027-04-08",
+    "auctionDate": "2026-07-08",
+    "maturityDate": "2027-01-07",
     "tenor": "182-Day",
     "daysToMaturity": 182,
-    "allottedBn": 44.92,
-    "stopRate": 15.8
+    "allottedBn": 13.76,
+    "stopRate": 16.5
   },
   {
     "type": "NTB",
-    "auctionDate": "2026-10-07",
-    "maturityDate": "2027-10-07",
+    "auctionDate": "2026-01-07",
+    "maturityDate": "2027-01-07",
     "tenor": "364-Day",
     "daysToMaturity": 364,
-    "allottedBn": 885,
-    "stopRate": 15.85
+    "allottedBn": 987.78,
+    "stopRate": 18.47
   },
   {
     "type": "OMO",
-    "auctionDate": "2026-09-29",
-    "maturityDate": "2027-02-23",
-    "tenor": "147-Day",
-    "daysToMaturity": 147,
-    "allottedBn": 464.45,
-    "stopRate": 17.24
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-09-29",
-    "maturityDate": "2027-03-30",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 1225.46,
-    "stopRate": 16.94
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-09-29",
-    "maturityDate": "2027-06-22",
-    "tenor": "266-Day",
-    "daysToMaturity": 266,
-    "allottedBn": 2996.36,
-    "stopRate": 16.23
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-09-24",
-    "maturityDate": "2027-02-23",
-    "tenor": "152-Day",
-    "daysToMaturity": 152,
-    "allottedBn": 939.6,
-    "stopRate": 17.29
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-09-24",
-    "maturityDate": "2027-03-23",
-    "tenor": "180-Day",
-    "daysToMaturity": 180,
-    "allottedBn": 1315,
-    "stopRate": 16.99
+    "auctionDate": "2026-01-29",
+    "maturityDate": "2027-01-12",
+    "tenor": "348-Day",
+    "daysToMaturity": 348,
+    "allottedBn": 3700,
+    "stopRate": 17.25
   },
   {
     "type": "NTB",
-    "auctionDate": "2026-09-23",
-    "maturityDate": "2026-12-24",
+    "auctionDate": "2026-10-14",
+    "maturityDate": "2027-01-14",
     "tenor": "91-Day",
     "daysToMaturity": 91,
-    "allottedBn": 11.03,
+    "allottedBn": 19.52,
     "stopRate": 15.5
   },
   {
     "type": "NTB",
-    "auctionDate": "2026-09-23",
-    "maturityDate": "2027-03-25",
+    "auctionDate": "2026-07-15",
+    "maturityDate": "2027-01-14",
     "tenor": "182-Day",
     "daysToMaturity": 182,
-    "allottedBn": 39.49,
-    "stopRate": 15.8
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-09-23",
-    "maturityDate": "2027-09-23",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 447.07,
-    "stopRate": 15.89
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-09-16",
-    "maturityDate": "2027-02-16",
-    "tenor": "153-Day",
-    "daysToMaturity": 153,
-    "allottedBn": 2010.53,
-    "stopRate": 18.39
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-09-09",
-    "maturityDate": "2027-03-11",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 22.44,
+    "allottedBn": 48.18,
     "stopRate": 16.5
   },
   {
-    "type": "NTB",
-    "auctionDate": "2026-09-09",
-    "maturityDate": "2027-09-09",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 961.28,
-    "stopRate": 16.62
-  },
-  {
     "type": "OMO",
-    "auctionDate": "2026-09-08",
-    "maturityDate": "2027-02-02",
-    "tenor": "147-Day",
-    "daysToMaturity": 147,
-    "allottedBn": 817.32,
-    "stopRate": 18.49
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-09-08",
-    "maturityDate": "2027-02-09",
-    "tenor": "154-Day",
-    "daysToMaturity": 154,
-    "allottedBn": 2942.77,
-    "stopRate": 18.41
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-09-02",
-    "maturityDate": "2027-03-04",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 27.27,
-    "stopRate": 16.5
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-09-02",
-    "maturityDate": "2027-09-02",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 762.17,
-    "stopRate": 16.84
+    "auctionDate": "2026-01-30",
+    "maturityDate": "2027-01-19",
+    "tenor": "354-Day",
+    "daysToMaturity": 354,
+    "allottedBn": 2108.46,
+    "stopRate": 17.25
   },
   {
     "type": "OMO",
@@ -3108,15 +2685,6 @@ export const FALLBACK_UNEXPIRED_BILLS: FallbackBillTranche[] = [
     "tenor": "147-Day",
     "daysToMaturity": 147,
     "allottedBn": 696.49,
-    "stopRate": 18.99
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-09-01",
-    "maturityDate": "2027-02-02",
-    "tenor": "154-Day",
-    "daysToMaturity": 154,
-    "allottedBn": 1969,
     "stopRate": 18.99
   },
   {
@@ -3130,66 +2698,12 @@ export const FALLBACK_UNEXPIRED_BILLS: FallbackBillTranche[] = [
   },
   {
     "type": "NTB",
-    "auctionDate": "2026-08-26",
-    "maturityDate": "2027-02-25",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 35.59,
-    "stopRate": 16.5
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-08-26",
-    "maturityDate": "2027-08-26",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 638.19,
-    "stopRate": 17.15
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-08-26",
-    "maturityDate": "2027-01-05",
-    "tenor": "132-Day",
-    "daysToMaturity": 132,
-    "allottedBn": 2183.1,
-    "stopRate": 19.65
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-08-13",
-    "maturityDate": "2026-12-29",
-    "tenor": "138-Day",
-    "daysToMaturity": 138,
-    "allottedBn": 2154.15,
-    "stopRate": 20.01
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-08-12",
-    "maturityDate": "2027-02-11",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 47.48,
-    "stopRate": 16.5
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-08-12",
-    "maturityDate": "2027-08-12",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 1260,
-    "stopRate": 17.59
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-08-03",
-    "maturityDate": "2026-12-22",
-    "tenor": "141-Day",
-    "daysToMaturity": 141,
-    "allottedBn": 2523.55,
-    "stopRate": 20.1
+    "auctionDate": "2026-10-28",
+    "maturityDate": "2027-01-28",
+    "tenor": "91-Day",
+    "daysToMaturity": 91,
+    "allottedBn": 22.33,
+    "stopRate": 15.4
   },
   {
     "type": "NTB",
@@ -3201,58 +2715,22 @@ export const FALLBACK_UNEXPIRED_BILLS: FallbackBillTranche[] = [
     "stopRate": 16.5
   },
   {
-    "type": "NTB",
-    "auctionDate": "2026-07-29",
-    "maturityDate": "2027-07-29",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 1017.3,
-    "stopRate": 17.35
+    "type": "OMO",
+    "auctionDate": "2026-09-08",
+    "maturityDate": "2027-02-02",
+    "tenor": "147-Day",
+    "daysToMaturity": 147,
+    "allottedBn": 817.32,
+    "stopRate": 18.49
   },
   {
-    "type": "NTB",
-    "auctionDate": "2026-07-15",
-    "maturityDate": "2027-01-14",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 48.18,
-    "stopRate": 16.5
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-07-15",
-    "maturityDate": "2027-07-15",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 1061.78,
-    "stopRate": 17.66
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-07-08",
-    "maturityDate": "2027-01-07",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 13.76,
-    "stopRate": 16.5
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-07-08",
-    "maturityDate": "2027-07-08",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 935.32,
-    "stopRate": 17.7
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-06-17",
-    "maturityDate": "2027-06-17",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 1291.44,
-    "stopRate": 17.34
+    "type": "OMO",
+    "auctionDate": "2026-09-01",
+    "maturityDate": "2027-02-02",
+    "tenor": "154-Day",
+    "daysToMaturity": 154,
+    "allottedBn": 1969,
+    "stopRate": 18.99
   },
   {
     "type": "OMO",
@@ -3264,76 +2742,13 @@ export const FALLBACK_UNEXPIRED_BILLS: FallbackBillTranche[] = [
     "stopRate": 17.22
   },
   {
-    "type": "OMO",
-    "auctionDate": "2026-06-10",
-    "maturityDate": "2027-06-04",
-    "tenor": "182-Day",
-    "daysToMaturity": 182,
-    "allottedBn": 2671.46,
-    "stopRate": 16.92
-  },
-  {
     "type": "NTB",
-    "auctionDate": "2026-05-20",
-    "maturityDate": "2027-05-20",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 683.29,
-    "stopRate": 16.15
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-05-06",
-    "maturityDate": "2027-05-06",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 600.49,
-    "stopRate": 16.15
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-04-22",
-    "maturityDate": "2027-04-22",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 753.45,
-    "stopRate": 16.2
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-04-08",
-    "maturityDate": "2027-04-08",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 549.5,
-    "stopRate": 16.2
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-03-18",
-    "maturityDate": "2027-03-18",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 542.64,
-    "stopRate": 16.63
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-03-11",
-    "maturityDate": "2027-03-11",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 731.81,
-    "stopRate": 16.72
-  },
-  {
-    "type": "NTB",
-    "auctionDate": "2026-03-04",
-    "maturityDate": "2027-03-04",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 856.03,
-    "stopRate": 16.73
+    "auctionDate": "2026-11-04",
+    "maturityDate": "2027-02-04",
+    "tenor": "91-Day",
+    "daysToMaturity": 91,
+    "allottedBn": 22.4,
+    "stopRate": 15.4
   },
   {
     "type": "NTB",
@@ -3346,38 +2761,632 @@ export const FALLBACK_UNEXPIRED_BILLS: FallbackBillTranche[] = [
   },
   {
     "type": "OMO",
-    "auctionDate": "2026-01-30",
-    "maturityDate": "2027-01-19",
-    "tenor": "354-Day",
-    "daysToMaturity": 354,
-    "allottedBn": 2108.46,
-    "stopRate": 17.25
-  },
-  {
-    "type": "OMO",
-    "auctionDate": "2026-01-29",
-    "maturityDate": "2027-01-12",
-    "tenor": "348-Day",
-    "daysToMaturity": 348,
-    "allottedBn": 3700,
-    "stopRate": 17.25
+    "auctionDate": "2026-09-08",
+    "maturityDate": "2027-02-09",
+    "tenor": "154-Day",
+    "daysToMaturity": 154,
+    "allottedBn": 2942.77,
+    "stopRate": 18.41
   },
   {
     "type": "NTB",
-    "auctionDate": "2026-01-07",
-    "maturityDate": "2027-01-07",
-    "tenor": "364-Day",
-    "daysToMaturity": 364,
-    "allottedBn": 987.78,
-    "stopRate": 18.47
+    "auctionDate": "2026-08-12",
+    "maturityDate": "2027-02-11",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 47.48,
+    "stopRate": 16.5
   },
   {
     "type": "OMO",
-    "auctionDate": "2025-12-22",
-    "maturityDate": "2026-12-22",
-    "tenor": "211-Day",
-    "daysToMaturity": 211,
-    "allottedBn": 1312.2,
-    "stopRate": 19.42
+    "auctionDate": "2026-09-16",
+    "maturityDate": "2027-02-16",
+    "tenor": "153-Day",
+    "daysToMaturity": 153,
+    "allottedBn": 2010.53,
+    "stopRate": 18.39
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-09-29",
+    "maturityDate": "2027-02-23",
+    "tenor": "147-Day",
+    "daysToMaturity": 147,
+    "allottedBn": 464.45,
+    "stopRate": 17.24
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-09-24",
+    "maturityDate": "2027-02-23",
+    "tenor": "152-Day",
+    "daysToMaturity": 152,
+    "allottedBn": 939.6,
+    "stopRate": 17.29
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-11-25",
+    "maturityDate": "2027-02-25",
+    "tenor": "91-Day",
+    "daysToMaturity": 91,
+    "allottedBn": 37.14,
+    "stopRate": 16
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-08-26",
+    "maturityDate": "2027-02-25",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 35.59,
+    "stopRate": 16.5
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-11-03",
+    "maturityDate": "2027-03-02",
+    "tenor": "119-Day",
+    "daysToMaturity": 119,
+    "allottedBn": 339.82,
+    "stopRate": 17.77
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-10-29",
+    "maturityDate": "2027-03-02",
+    "tenor": "124-Day",
+    "daysToMaturity": 124,
+    "allottedBn": 42.22,
+    "stopRate": 17.69
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-02",
+    "maturityDate": "2027-03-04",
+    "tenor": "91-Day",
+    "daysToMaturity": 91,
+    "allottedBn": 41.58,
+    "stopRate": 16.29
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-09-02",
+    "maturityDate": "2027-03-04",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 27.27,
+    "stopRate": 16.5
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-03-04",
+    "maturityDate": "2027-03-04",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 856.03,
+    "stopRate": 16.73
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-11-03",
+    "maturityDate": "2027-03-09",
+    "tenor": "126-Day",
+    "daysToMaturity": 126,
+    "allottedBn": 247.31,
+    "stopRate": 17.71
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-10-22",
+    "maturityDate": "2027-03-09",
+    "tenor": "138-Day",
+    "daysToMaturity": 138,
+    "allottedBn": 855.24,
+    "stopRate": 17.63
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-09",
+    "maturityDate": "2027-03-11",
+    "tenor": "91-Day",
+    "daysToMaturity": 91,
+    "allottedBn": 59.18,
+    "stopRate": 16.34
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-09-09",
+    "maturityDate": "2027-03-11",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 22.44,
+    "stopRate": 16.5
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-03-11",
+    "maturityDate": "2027-03-11",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 731.81,
+    "stopRate": 16.72
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-11-03",
+    "maturityDate": "2027-03-16",
+    "tenor": "133-Day",
+    "daysToMaturity": 133,
+    "allottedBn": 2357.97,
+    "stopRate": 17.67
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-10-29",
+    "maturityDate": "2027-03-16",
+    "tenor": "138-Day",
+    "daysToMaturity": 138,
+    "allottedBn": 202.71,
+    "stopRate": 17.63
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-16",
+    "maturityDate": "2027-03-18",
+    "tenor": "91-Day",
+    "daysToMaturity": 91,
+    "allottedBn": 80.01,
+    "stopRate": 16.49
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-03-18",
+    "maturityDate": "2027-03-18",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 542.64,
+    "stopRate": 16.63
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-09-24",
+    "maturityDate": "2027-03-23",
+    "tenor": "180-Day",
+    "daysToMaturity": 180,
+    "allottedBn": 1315,
+    "stopRate": 16.99
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-23",
+    "maturityDate": "2027-03-25",
+    "tenor": "91-Day",
+    "daysToMaturity": 91,
+    "allottedBn": 32.65,
+    "stopRate": 16.49
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-09-23",
+    "maturityDate": "2027-03-25",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 39.49,
+    "stopRate": 15.8
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-09-29",
+    "maturityDate": "2027-03-30",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 1225.46,
+    "stopRate": 16.94
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-10-07",
+    "maturityDate": "2027-04-08",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 44.92,
+    "stopRate": 15.8
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-04-08",
+    "maturityDate": "2027-04-08",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 549.5,
+    "stopRate": 16.2
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-11-10",
+    "maturityDate": "2027-04-13",
+    "tenor": "154-Day",
+    "daysToMaturity": 154,
+    "allottedBn": 280.76,
+    "stopRate": 17.44
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-10-14",
+    "maturityDate": "2027-04-15",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 29.54,
+    "stopRate": 15.8
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-10-22",
+    "maturityDate": "2027-04-20",
+    "tenor": "180-Day",
+    "daysToMaturity": 180,
+    "allottedBn": 1773.28,
+    "stopRate": 17.14
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-04-22",
+    "maturityDate": "2027-04-22",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 753.45,
+    "stopRate": 16.2
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-10-28",
+    "maturityDate": "2027-04-29",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 10.45,
+    "stopRate": 15.79
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-11-06",
+    "maturityDate": "2027-05-04",
+    "tenor": "179-Day",
+    "daysToMaturity": 179,
+    "allottedBn": 405.62,
+    "stopRate": 17.25
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-12-10",
+    "maturityDate": "2027-05-05",
+    "tenor": "166-Day",
+    "daysToMaturity": 166,
+    "allottedBn": 586,
+    "stopRate": 18.32
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-11-04",
+    "maturityDate": "2027-05-06",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 25.17,
+    "stopRate": 15.79
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-05-06",
+    "maturityDate": "2027-05-06",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 600.49,
+    "stopRate": 16.15
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-11-11",
+    "maturityDate": "2027-05-13",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 22.28,
+    "stopRate": 15.79
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-12-01",
+    "maturityDate": "2027-05-18",
+    "tenor": "168-Day",
+    "daysToMaturity": 168,
+    "allottedBn": 555.57,
+    "stopRate": 18.14
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-05-20",
+    "maturityDate": "2027-05-20",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 683.29,
+    "stopRate": 16.15
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-11-25",
+    "maturityDate": "2027-05-27",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 51.06,
+    "stopRate": 16.14
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-02",
+    "maturityDate": "2027-06-03",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 30.9,
+    "stopRate": 16.59
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-06-10",
+    "maturityDate": "2027-06-04",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 2671.46,
+    "stopRate": 16.92
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-09",
+    "maturityDate": "2027-06-10",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 21.97,
+    "stopRate": 16.59
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-16",
+    "maturityDate": "2027-06-17",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 58.87,
+    "stopRate": 16.66
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-06-17",
+    "maturityDate": "2027-06-17",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 1291.44,
+    "stopRate": 17.34
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-09-29",
+    "maturityDate": "2027-06-22",
+    "tenor": "266-Day",
+    "daysToMaturity": 266,
+    "allottedBn": 2996.36,
+    "stopRate": 16.23
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-23",
+    "maturityDate": "2027-06-24",
+    "tenor": "182-Day",
+    "daysToMaturity": 182,
+    "allottedBn": 21.91,
+    "stopRate": 16.66
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-07-08",
+    "maturityDate": "2027-07-08",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 935.32,
+    "stopRate": 17.7
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-07-15",
+    "maturityDate": "2027-07-15",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 1061.78,
+    "stopRate": 17.66
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-11-10",
+    "maturityDate": "2027-07-20",
+    "tenor": "252-Day",
+    "daysToMaturity": 252,
+    "allottedBn": 783.5,
+    "stopRate": 16.68
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-07-29",
+    "maturityDate": "2027-07-29",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 1017.3,
+    "stopRate": 17.35
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-11-06",
+    "maturityDate": "2027-08-03",
+    "tenor": "270-Day",
+    "daysToMaturity": 270,
+    "allottedBn": 318.7,
+    "stopRate": 16.54
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-08-12",
+    "maturityDate": "2027-08-12",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 1260,
+    "stopRate": 17.59
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-08-26",
+    "maturityDate": "2027-08-26",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 638.19,
+    "stopRate": 17.15
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-09-02",
+    "maturityDate": "2027-09-02",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 762.17,
+    "stopRate": 16.84
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-12-10",
+    "maturityDate": "2027-09-07",
+    "tenor": "271-Day",
+    "daysToMaturity": 271,
+    "allottedBn": 1659.95,
+    "stopRate": 17.36
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-09-09",
+    "maturityDate": "2027-09-09",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 961.28,
+    "stopRate": 16.62
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-09-23",
+    "maturityDate": "2027-09-23",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 447.07,
+    "stopRate": 15.89
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-11-10",
+    "maturityDate": "2027-10-05",
+    "tenor": "329-Day",
+    "daysToMaturity": 329,
+    "allottedBn": 2789.49,
+    "stopRate": 15.99
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-10-07",
+    "maturityDate": "2027-10-07",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 885,
+    "stopRate": 15.85
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-10-14",
+    "maturityDate": "2027-10-14",
+    "tenor": "365-Day",
+    "daysToMaturity": 365,
+    "allottedBn": 220,
+    "stopRate": 15.9
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-12-01",
+    "maturityDate": "2027-10-19",
+    "tenor": "322-Day",
+    "daysToMaturity": 322,
+    "allottedBn": 1727.02,
+    "stopRate": 16.7
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-10-28",
+    "maturityDate": "2027-10-28",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 38.38,
+    "stopRate": 15.8
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-11-04",
+    "maturityDate": "2027-11-04",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 461.84,
+    "stopRate": 15.8
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-11-11",
+    "maturityDate": "2027-11-11",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 672.91,
+    "stopRate": 15.89
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-11-25",
+    "maturityDate": "2027-11-25",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 625.08,
+    "stopRate": 16.6
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-02",
+    "maturityDate": "2027-12-02",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 1321.77,
+    "stopRate": 16.99
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-09",
+    "maturityDate": "2027-12-09",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 1767.78,
+    "stopRate": 17.75
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-16",
+    "maturityDate": "2027-12-16",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 1946.62,
+    "stopRate": 17.85
+  },
+  {
+    "type": "NTB",
+    "auctionDate": "2026-12-23",
+    "maturityDate": "2027-12-23",
+    "tenor": "364-Day",
+    "daysToMaturity": 364,
+    "allottedBn": 1229.02,
+    "stopRate": 17.72
   }
 ];

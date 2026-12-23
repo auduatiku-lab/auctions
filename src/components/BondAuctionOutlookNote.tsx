@@ -1,3 +1,11 @@
+import type { AuctionRecord, SecondaryMarketApiResponse } from '../types/auction';
+import { formatCompactNairaBn, formatDate } from '../utils/formatters';
+
+interface BondAuctionOutlookNoteProps {
+  auctions: AuctionRecord[];
+  secondaryData: SecondaryMarketApiResponse | null;
+}
+
 interface BondForecastRow {
   security: string;
   subtitle: string;
@@ -93,10 +101,24 @@ const ANALYSIS_PILLARS: AnalysisPillar[] = [
   },
 ];
 
-export function BondAuctionOutlookNote() {
+export function BondAuctionOutlookNote({
+  auctions,
+  secondaryData,
+}: BondAuctionOutlookNoteProps) {
+  const latestBond = auctions.find((a) => a.type === 'BOND' && a.status === 'published') ?? null;
+  const totalSub = latestBond
+    ? latestBond.tranches.reduce((s, t) => s + (t.subscribedBn ?? 0), 0)
+    : 0;
+  const totalAllot = latestBond
+    ? latestBond.tranches.reduce(
+        (s, t) => s + (t.allottedBn ?? 0) + (t.nonCompetitiveBn ?? 0),
+        0
+      )
+    : 0;
+
   return (
     <article
-      aria-label="Pre-auction yield outlook for December 14, 2026 FGN Bond auction"
+      aria-label="Pre-auction yield outlook for FGN Bond auctions"
       className="bg-white border border-slate-200 rounded-lg overflow-hidden"
     >
       {/* Header Bar */}
@@ -118,6 +140,32 @@ export function BondAuctionOutlookNote() {
           </div>
         </div>
       </div>
+
+      {latestBond && latestBond.auctionDate >= '2026-12-14' && (
+        <div className="px-4 sm:px-5 py-3 bg-blue-50/70 border-t border-blue-200/80 text-xs text-slate-800 leading-relaxed">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span className="font-semibold text-blue-900">
+              Latest Live FGN Bond Clearing ({formatDate(latestBond.auctionDate)}):
+            </span>
+            <span className="font-mono text-[11px] text-slate-600 tabular-nums">
+              Bids {formatCompactNairaBn(totalSub)} · Allotted {formatCompactNairaBn(totalAllot)}
+              {secondaryData ? ` · FMDQ Close ${formatDate(secondaryData.asOfDate)}` : ''}
+            </span>
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] tabular-nums">
+            {latestBond.tranches.map((t) => (
+              <span key={`${t.tenor}-${t.securityName ?? ''}`}>
+                <span className="font-sans font-semibold text-slate-700">
+                  {t.securityName ?? t.tenor}:
+                </span>{' '}
+                <span className="font-bold text-slate-900">
+                  {t.stopRate !== null ? `${t.stopRate.toFixed(2)}%` : '—'}
+                </span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="border-t border-slate-200">
           {/* Executive Summary Strip */}

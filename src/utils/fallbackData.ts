@@ -182,33 +182,13 @@ export function getFallbackNextAuction(): {
     }
   >;
 } {
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const dec23Valid = todayIso <= '2026-12-23';
-  const ntbEntry = dec23Valid
-    ? {
-        instrument: 'NTB' as const,
-        available: true,
-        auctionDate: '2026-12-23',
-        totalOffer: '₦1.00T',
-        offerSummary:
-          '91-day (₦100B), 182-day (₦100B), and 364-day (₦800B) bills (settlement Dec 24, 2026)',
-      }
-    : {
-        instrument: 'NTB' as const,
-        available: false,
-        auctionDate: null,
-        totalOffer: null,
-        offerSummary: null,
-      };
   return {
     status: 'ready',
     checkedAt: new Date().toISOString(),
     error: null,
     byType: {
-      ALL: dec23Valid
-        ? ntbEntry
-        : { instrument: null, available: false, auctionDate: null, totalOffer: null, offerSummary: null },
-      NTB: ntbEntry,
+      ALL: { instrument: null, available: false, auctionDate: null, totalOffer: null, offerSummary: null },
+      NTB: { instrument: 'NTB', available: false, auctionDate: null, totalOffer: null, offerSummary: null },
       OMO: { instrument: 'OMO', available: false, auctionDate: null, totalOffer: null, offerSummary: null },
       BOND: { instrument: 'BOND', available: false, auctionDate: null, totalOffer: null, offerSummary: null },
     },

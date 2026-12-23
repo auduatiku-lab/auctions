@@ -1,3 +1,11 @@
+import type { AuctionRecord, SecondaryMarketApiResponse } from '../types/auction';
+import { formatCompactNairaBn, formatDate } from '../utils/formatters';
+
+interface BillsAuctionOutlookNoteProps {
+  auctions: AuctionRecord[];
+  secondaryData: SecondaryMarketApiResponse | null;
+}
+
 interface BillForecastRow {
   tenor: string;
   subtitle: string;
@@ -85,10 +93,21 @@ const ANALYSIS_PILLARS: AnalysisPillar[] = [
   },
 ];
 
-export function BillsAuctionOutlookNote() {
+export function BillsAuctionOutlookNote({
+  auctions,
+  secondaryData,
+}: BillsAuctionOutlookNoteProps) {
+  const latestNtb = auctions.find((a) => a.type === 'NTB' && a.status === 'published') ?? null;
+  const totalSub = latestNtb
+    ? latestNtb.tranches.reduce((s, t) => s + (t.subscribedBn ?? 0), 0)
+    : 0;
+  const totalAllot = latestNtb
+    ? latestNtb.tranches.reduce((s, t) => s + (t.allottedBn ?? 0), 0)
+    : 0;
+
   return (
     <article
-      aria-label="Pre-auction stop-rate outlook for December 23, 2026 NTB auction"
+      aria-label="Pre-auction stop-rate outlook for NTB auctions"
       className="bg-white border border-slate-200 rounded-lg overflow-hidden"
     >
       {/* Header Bar */}
@@ -110,6 +129,36 @@ export function BillsAuctionOutlookNote() {
           </div>
         </div>
       </div>
+
+      {latestNtb && latestNtb.auctionDate >= '2026-12-23' && (
+        <div className="px-4 sm:px-5 py-3 bg-emerald-50/70 border-t border-emerald-200/80 text-xs text-slate-800 leading-relaxed">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span className="font-semibold text-emerald-900">
+              Latest Live NTB Clearing ({formatDate(latestNtb.auctionDate)}):
+            </span>
+            <span className="font-mono text-[11px] text-slate-600 tabular-nums">
+              Bids {formatCompactNairaBn(totalSub)} · Allotted {formatCompactNairaBn(totalAllot)}
+              {secondaryData?.moneyMarket.oprPct !== null &&
+              secondaryData?.moneyMarket.oprPct !== undefined
+                ? ` · FMDQ OPR ${secondaryData.moneyMarket.oprPct.toFixed(2)}% (${formatDate(secondaryData.asOfDate)})`
+                : ''}
+            </span>
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] tabular-nums">
+            {latestNtb.tranches.map((t) => (
+              <span key={t.tenor}>
+                <span className="font-sans font-semibold text-slate-700">{t.tenor}:</span>{' '}
+                <span className="font-bold text-slate-900">
+                  {t.stopRate !== null ? `${t.stopRate.toFixed(2)}%` : '—'}
+                </span>
+                {t.secondaryRate !== null && (
+                  <span className="text-slate-500"> ({t.secondaryRate.toFixed(2)}% TY)</span>
+                )}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="border-t border-slate-200">
         {/* Executive Summary Strip */}
