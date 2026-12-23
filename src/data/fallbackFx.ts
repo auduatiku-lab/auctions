@@ -45,13 +45,13 @@ export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
   liveParallelConnected: false,
   liveIntradayConnected: false,
   intraday: {
-    rate: 1395.28,
+    rate: 1398.98,
     dayLow: 1391.75,
-    dayHigh: 1398.53,
+    dayHigh: 1398.98,
     previousClose: 1397.25,
-    changeNaira: -1.97,
-    changePct: -0.14,
-    updatedAt: '2026-12-23T12:15:42.000Z',
+    changeNaira: 1.73,
+    changePct: 0.12,
+    updatedAt: '2026-12-23T12:28:27.000Z',
     sourceLabel: 'Interbank Indicative Feed (Intraday)',
   },
   official: {

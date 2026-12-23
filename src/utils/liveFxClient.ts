@@ -183,46 +183,113 @@ export async function fetchLiveFxFromBrowser(): Promise<FxApiResponse | null> {
 
     let intraday = FALLBACK_FX_SNAPSHOT.intraday ?? null;
     let liveIntradayConnected = false;
+
+    const todayLagosIso = getLagosTodayIso();
+    let liveRate: number | null = null;
+    let liveUpdatedAt = new Date().toISOString();
+
+    // 1. Primary browser-direct live intraday FX feed: Coinbase USD/NGN (CORS *, live intraday)
     try {
-      const erController = new AbortController();
-      const erTimer = window.setTimeout(() => erController.abort(), 6000);
-      const erRes = await fetch('https://open.er-api.com/v6/latest/USD', {
-        signal: erController.signal,
+      const cbController = new AbortController();
+      const cbTimer = window.setTimeout(() => cbController.abort(), 6000);
+      const cbRes = await fetch('https://api.coinbase.com/v2/exchange-rates?currency=USD', {
+        signal: cbController.signal,
         cache: 'no-store',
       });
-      window.clearTimeout(erTimer);
-      if (erRes.ok) {
-        const erData = (await erRes.json()) as {
-          rates?: { NGN?: number };
-          time_last_update_unix?: number;
-        };
-        const ngnRate = Number(erData?.rates?.NGN);
+      window.clearTimeout(cbTimer);
+      if (cbRes.ok) {
+        const cbData = (await cbRes.json()) as { data?: { rates?: { NGN?: string } } };
+        const ngnRate = Number.parseFloat(String(cbData?.data?.rates?.NGN ?? ''));
         if (Number.isFinite(ngnRate) && ngnRate >= 500 && ngnRate <= 5000) {
-          const roundedRate = round2(ngnRate);
-          const prevRef = official.mid;
-          const changeNaira = prevRef > 0 ? round2(roundedRate - prevRef) : null;
-          const changePct =
-            prevRef > 0 ? round2(((roundedRate - prevRef) / prevRef) * 100) : null;
-          const updatedAt =
-            typeof erData.time_last_update_unix === 'number' &&
-            erData.time_last_update_unix > 1_000_000_000
-              ? new Date(erData.time_last_update_unix * 1000).toISOString()
-              : new Date().toISOString();
-          intraday = {
-            rate: roundedRate,
-            dayLow: null,
-            dayHigh: null,
-            previousClose: prevRef,
-            changeNaira,
-            changePct,
-            updatedAt,
-            sourceLabel: 'Interbank Indicative Feed (Intraday)',
-          };
+          liveRate = round2(ngnRate);
+          liveUpdatedAt = new Date().toISOString();
           liveIntradayConnected = true;
         }
       }
     } catch {
-      // Retain snapshot intraday quote if open.er-api fails
+      // Fall through to secondary live browser feed
+    }
+
+    // 2. Secondary browser-direct live intraday feed: CoinGecko USDC/NGN (CORS *, live intraday)
+    if (liveRate === null) {
+      try {
+        const cgController = new AbortController();
+        const cgTimer = window.setTimeout(() => cgController.abort(), 6000);
+        const cgRes = await fetch(
+          'https://api.coingecko.com/api/v3/simple/price?ids=usd-coin&vs_currencies=ngn&include_last_updated_at=true',
+          { signal: cgController.signal, cache: 'no-store' }
+        );
+        window.clearTimeout(cgTimer);
+        if (cgRes.ok) {
+          const cgData = (await cgRes.json()) as {
+            'usd-coin'?: { ngn?: number; last_updated_at?: number };
+          };
+          const ngnRate = Number(cgData?.['usd-coin']?.ngn);
+          if (Number.isFinite(ngnRate) && ngnRate >= 500 && ngnRate <= 5000) {
+            liveRate = round2(ngnRate);
+            const ts = Number(cgData?.['usd-coin']?.last_updated_at);
+            liveUpdatedAt =
+              Number.isFinite(ts) && ts > 1_000_000_000
+                ? new Date(ts * 1000).toISOString()
+                : new Date().toISOString();
+            liveIntradayConnected = true;
+          }
+        }
+      } catch {
+        // Retain snapshot intraday quote if live feeds fail
+      }
+    }
+
+    if (liveRate !== null) {
+      // Maintain today's intraday Low / High across refreshes
+      let dayLow = liveRate;
+      let dayHigh = liveRate;
+      try {
+        const rangeKey = 'naira_fx_intraday_range_v1';
+        const rawRange = window.localStorage.getItem(rangeKey);
+        const stored = rawRange
+          ? (JSON.parse(rawRange) as { date?: string; low?: number; high?: number })
+          : null;
+        if (
+          stored &&
+          stored.date === todayLagosIso &&
+          typeof stored.low === 'number' &&
+          typeof stored.high === 'number'
+        ) {
+          dayLow = round2(Math.min(stored.low, liveRate));
+          dayHigh = round2(Math.max(stored.high, liveRate));
+        } else if (
+          FALLBACK_FX_SNAPSHOT.intraday &&
+          FALLBACK_FX_SNAPSHOT.intraday.updatedAt.slice(0, 10) === todayLagosIso &&
+          FALLBACK_FX_SNAPSHOT.intraday.dayLow !== null &&
+          FALLBACK_FX_SNAPSHOT.intraday.dayHigh !== null
+        ) {
+          dayLow = round2(Math.min(FALLBACK_FX_SNAPSHOT.intraday.dayLow, liveRate));
+          dayHigh = round2(Math.max(FALLBACK_FX_SNAPSHOT.intraday.dayHigh, liveRate));
+        }
+        window.localStorage.setItem(
+          rangeKey,
+          JSON.stringify({ date: todayLagosIso, low: dayLow, high: dayHigh })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+
+      const prevRef = official.mid;
+      const changeNaira = prevRef > 0 ? round2(liveRate - prevRef) : null;
+      const changePct =
+        prevRef > 0 ? round2(((liveRate - prevRef) / prevRef) * 100) : null;
+
+      intraday = {
+        rate: liveRate,
+        dayLow,
+        dayHigh,
+        previousClose: prevRef,
+        changeNaira,
+        changePct,
+        updatedAt: liveUpdatedAt,
+        sourceLabel: 'Interbank Indicative Feed (Intraday)',
+      };
     }
 
     const bidGapNaira = round2(parallel.bid - official.bid);
