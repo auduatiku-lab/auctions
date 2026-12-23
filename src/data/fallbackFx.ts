@@ -40,9 +40,20 @@ const HISTORY_WITH_DELTAS: FxHistoryRow[] = RAW_OFFICIAL_HISTORY.map((row, idx) 
 });
 
 export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
-  fetchedAt: '2026-12-23T11:45:00.000Z',
+  fetchedAt: '2026-12-23T12:16:00.000Z',
   liveCbnConnected: false,
   liveParallelConnected: false,
+  liveIntradayConnected: false,
+  intraday: {
+    rate: 1395.28,
+    dayLow: 1391.75,
+    dayHigh: 1398.53,
+    previousClose: 1397.25,
+    changeNaira: -1.97,
+    changePct: -0.14,
+    updatedAt: '2026-12-23T12:15:42.000Z',
+    sourceLabel: 'Interbank Indicative Feed (Intraday)',
+  },
   official: {
     bid: 1397.59,
     offer: 1398.59,

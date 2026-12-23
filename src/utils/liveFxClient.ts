@@ -181,6 +181,50 @@ export async function fetchLiveFxFromBrowser(): Promise<FxApiResponse | null> {
       }
     }
 
+    let intraday = FALLBACK_FX_SNAPSHOT.intraday ?? null;
+    let liveIntradayConnected = false;
+    try {
+      const erController = new AbortController();
+      const erTimer = window.setTimeout(() => erController.abort(), 6000);
+      const erRes = await fetch('https://open.er-api.com/v6/latest/USD', {
+        signal: erController.signal,
+        cache: 'no-store',
+      });
+      window.clearTimeout(erTimer);
+      if (erRes.ok) {
+        const erData = (await erRes.json()) as {
+          rates?: { NGN?: number };
+          time_last_update_unix?: number;
+        };
+        const ngnRate = Number(erData?.rates?.NGN);
+        if (Number.isFinite(ngnRate) && ngnRate >= 500 && ngnRate <= 5000) {
+          const roundedRate = round2(ngnRate);
+          const prevRef = official.mid;
+          const changeNaira = prevRef > 0 ? round2(roundedRate - prevRef) : null;
+          const changePct =
+            prevRef > 0 ? round2(((roundedRate - prevRef) / prevRef) * 100) : null;
+          const updatedAt =
+            typeof erData.time_last_update_unix === 'number' &&
+            erData.time_last_update_unix > 1_000_000_000
+              ? new Date(erData.time_last_update_unix * 1000).toISOString()
+              : new Date().toISOString();
+          intraday = {
+            rate: roundedRate,
+            dayLow: null,
+            dayHigh: null,
+            previousClose: prevRef,
+            changeNaira,
+            changePct,
+            updatedAt,
+            sourceLabel: 'Interbank Indicative Feed (Intraday)',
+          };
+          liveIntradayConnected = true;
+        }
+      }
+    } catch {
+      // Retain snapshot intraday quote if open.er-api fails
+    }
+
     const bidGapNaira = round2(parallel.bid - official.bid);
     const offerGapNaira = round2(parallel.offer - official.offer);
     const midGapNaira = round2(parallel.mid - official.mid);
@@ -190,6 +234,8 @@ export async function fetchLiveFxFromBrowser(): Promise<FxApiResponse | null> {
       fetchedAt: new Date().toISOString(),
       liveCbnConnected: Boolean(cbnMatch),
       liveParallelConnected: true,
+      liveIntradayConnected,
+      intraday,
       official,
       parallel,
       premium: {

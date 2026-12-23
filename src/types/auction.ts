@@ -303,10 +303,23 @@ export interface FxHistoryRow {
   changePct: number | null;
 }
 
+export interface FxIntradayQuote {
+  rate: number;
+  dayLow: number | null;
+  dayHigh: number | null;
+  previousClose: number | null;
+  changeNaira: number | null;
+  changePct: number | null;
+  updatedAt: string;
+  sourceLabel: string;
+}
+
 export interface FxApiResponse {
   fetchedAt: string;
   liveCbnConnected: boolean;
   liveParallelConnected: boolean;
+  liveIntradayConnected?: boolean;
+  intraday?: FxIntradayQuote | null;
   official: FxRateQuote;
   parallel: FxRateQuote;
   premium: {

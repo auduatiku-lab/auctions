@@ -20,6 +20,7 @@ import type {
   CalendarsApiResponse,
   FxApiResponse,
   FxHistoryRow,
+  FxIntradayQuote,
   FxRateQuote,
   InstrumentType,
   MaturitiesApiResponse,
@@ -3966,7 +3967,7 @@ async function getSecondaryMarketData(
   }
 }
 
-const FX_CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes so daily CBN close appears promptly
+const FX_CACHE_TTL_MS = 60 * 1000; // 1 minute so intraday indicative ticks stream live
 let fxCache: { expiresAt: number; payload: FxApiResponse } | null = null;
 let fxInFlight: Promise<FxApiResponse> | null = null;
 
@@ -4194,6 +4195,85 @@ async function fetchLiveParallelUsdQuote(): Promise<FxRateQuote | null> {
   return null;
 }
 
+async function fetchLiveIntradayUsdQuote(): Promise<FxIntradayQuote | null> {
+  const endpoints = [
+    'https://query1.finance.yahoo.com/v8/finance/chart/NGN=X?interval=5m&range=1d',
+    'https://query2.finance.yahoo.com/v8/finance/chart/NGN=X?interval=5m&range=1d',
+  ];
+
+  for (const url of endpoints) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8_000);
+      const res = await fetch(url, {
+        signal: controller.signal,
+        headers: {
+          Accept: 'application/json',
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        },
+      });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+
+      const data = (await res.json()) as {
+        chart?: {
+          result?: Array<{
+            meta?: {
+              regularMarketPrice?: number;
+              chartPreviousClose?: number;
+              previousClose?: number;
+              regularMarketDayHigh?: number;
+              regularMarketDayLow?: number;
+              regularMarketTime?: number;
+            };
+          }>;
+        };
+      };
+
+      const meta = data?.chart?.result?.[0]?.meta;
+      const rawPrice = Number(meta?.regularMarketPrice);
+      if (!Number.isFinite(rawPrice) || rawPrice < 500 || rawPrice > 5000) continue;
+
+      const rate = round2(rawPrice);
+      const rawPrev = Number(meta?.chartPreviousClose ?? meta?.previousClose);
+      const previousClose =
+        Number.isFinite(rawPrev) && rawPrev >= 500 && rawPrev <= 5000 ? round2(rawPrev) : null;
+      const rawLow = Number(meta?.regularMarketDayLow);
+      const dayLow =
+        Number.isFinite(rawLow) && rawLow >= 500 && rawLow <= 5000 ? round2(rawLow) : null;
+      const rawHigh = Number(meta?.regularMarketDayHigh);
+      const dayHigh =
+        Number.isFinite(rawHigh) && rawHigh >= 500 && rawHigh <= 5000 ? round2(rawHigh) : null;
+      const changeNaira = previousClose !== null ? round2(rate - previousClose) : null;
+      const changePct =
+        previousClose !== null && previousClose > 0
+          ? round2(((rate - previousClose) / previousClose) * 100)
+          : null;
+      const tsSec = Number(meta?.regularMarketTime);
+      const updatedAt =
+        Number.isFinite(tsSec) && tsSec > 1_000_000_000
+          ? new Date(tsSec * 1000).toISOString()
+          : new Date().toISOString();
+
+      return {
+        rate,
+        dayLow,
+        dayHigh,
+        previousClose,
+        changeNaira,
+        changePct,
+        updatedAt,
+        sourceLabel: 'Interbank Indicative Feed (Intraday)',
+      };
+    } catch (err) {
+      console.warn('Intraday USD/NGN fetch failed:', (err as Error).message);
+    }
+  }
+
+  return null;
+}
+
 async function getFxMarketData(forceRefresh = false): Promise<FxApiResponse> {
   if (!forceRefresh && fxCache && Date.now() < fxCache.expiresAt) {
     return fxCache.payload;
@@ -4203,14 +4283,16 @@ async function getFxMarketData(forceRefresh = false): Promise<FxApiResponse> {
   }
 
   const run = (async (): Promise<FxApiResponse> => {
-    const [cbnResult, parallelResult] = await Promise.all([
+    const [cbnResult, parallelResult, intradayResult] = await Promise.all([
       fetchLiveCbnUsdHistory(),
       fetchLiveParallelUsdQuote(),
+      fetchLiveIntradayUsdQuote(),
     ]);
 
     const official = cbnResult?.official ?? FALLBACK_FX_SNAPSHOT.official;
     const history = cbnResult?.history ?? FALLBACK_FX_SNAPSHOT.history.slice(0, 20);
     const parallel = parallelResult ?? FALLBACK_FX_SNAPSHOT.parallel;
+    const intraday = intradayResult ?? FALLBACK_FX_SNAPSHOT.intraday ?? null;
 
     const bidGapNaira = round2(parallel.bid - official.bid);
     const offerGapNaira = round2(parallel.offer - official.offer);
@@ -4221,6 +4303,8 @@ async function getFxMarketData(forceRefresh = false): Promise<FxApiResponse> {
       fetchedAt: new Date().toISOString(),
       liveCbnConnected: Boolean(cbnResult),
       liveParallelConnected: Boolean(parallelResult),
+      liveIntradayConnected: Boolean(intradayResult),
+      intraday,
       official,
       parallel,
       premium: {

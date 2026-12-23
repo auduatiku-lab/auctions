@@ -274,6 +274,17 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [hasPendingAuction, fetchLiveAuctions, fetchMaturities, fetchSecondaryMarket, fetchFx]);
 
+  // Stream live intraday USD/NGN updates every 60s while viewing the FX tab
+  useEffect(() => {
+    if (activeType !== 'FX') return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void fetchFx();
+      }
+    }, 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [activeType, fetchFx]);
+
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
