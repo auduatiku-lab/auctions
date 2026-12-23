@@ -252,7 +252,7 @@ export function getFallbackMaturities(): MaturitiesApiResponse {
       id: `mat-special-omo-${spec.maturityDate}`,
       date: spec.maturityDate,
       category: 'OMO',
-      title: 'Special OMO Maturity',
+      title: spec.tenorDays ? `${spec.tenorDays}-Day Special OMO Maturity` : 'Special OMO Maturity',
       subtitle: spec.subtitle,
       amountBn,
       amountRangeLabel: amountBn > 0 ? undefined : 'Undisclosed',

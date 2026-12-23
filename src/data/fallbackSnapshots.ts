@@ -986,6 +986,24 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "asOfDate": "2026-12-21"
     },
     {
+      "id": "sec-bill-special-omo-2027-01-21",
+      "security": "OMO 21-Jan-27",
+      "type": "OMO",
+      "maturityDate": "2027-01-21",
+      "daysToMaturity": 31,
+      "bidDiscount": 19.67,
+      "offerDiscount": 19.27,
+      "closingDiscount": 19.47,
+      "closingYield": 19.8,
+      "changeBps": null,
+      "outstandingBn": null,
+      "tradedVolumeBn": null,
+      "tradedRatePct": null,
+      "quoteSource": "Curve",
+      "isSpecialOmo": true,
+      "asOfDate": "2026-12-21"
+    },
+    {
       "id": "sec-bill-omo-2027-01-26",
       "security": "OMO 26-Jan-27",
       "type": "OMO",
@@ -1409,6 +1427,24 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
+      "asOfDate": "2026-12-21"
+    },
+    {
+      "id": "sec-bill-special-omo-2027-04-26",
+      "security": "OMO 26-Apr-27",
+      "type": "OMO",
+      "maturityDate": "2027-04-26",
+      "daysToMaturity": 126,
+      "bidDiscount": 18.07,
+      "offerDiscount": 17.67,
+      "closingDiscount": 17.87,
+      "closingYield": 19.04,
+      "changeBps": null,
+      "outstandingBn": null,
+      "tradedVolumeBn": null,
+      "tradedRatePct": null,
+      "quoteSource": "Curve",
+      "isSpecialOmo": true,
       "asOfDate": "2026-12-21"
     },
     {

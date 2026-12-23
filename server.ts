@@ -11,7 +11,11 @@ import {
 } from './src/data/bondIssuance.ts';
 import { FALLBACK_FX_SNAPSHOT } from './src/data/fallbackFx.ts';
 import { FALLBACK_SECONDARY_SNAPSHOT } from './src/data/fallbackSnapshots.ts';
-import { SPECIAL_OMO_BILLS } from './src/data/specialOmoBills.ts';
+import {
+  buildSpecialOmoSpec,
+  SPECIAL_OMO_BILLS,
+  type SpecialOmoBillSpec,
+} from './src/data/specialOmoBills.ts';
 import type {
   AuctionRecord,
   AuctionTranche,
@@ -904,15 +908,21 @@ function isTransientNetworkError(err: unknown): boolean {
   );
 }
 
-async function fetchWithTimeout(url: string, timeoutMs = 12000): Promise<Response> {
+async function fetchWithTimeout(
+  url: string,
+  timeoutMs = 12000,
+  init?: RequestInit
+): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, {
+      ...init,
       signal: controller.signal,
       headers: {
         'User-Agent': BROWSER_UA,
         Accept: '*/*',
+        ...(init?.headers ?? {}),
       },
     });
   } finally {
@@ -2544,6 +2554,160 @@ function getLatestBondOutstandingMap(auctions: AuctionRecord[]): Map<string, num
   return map;
 }
 
+const OPENFIGI_SPECIAL_OMO_TTL_MS = 24 * 60 * 60 * 1000; // Daily automated sync
+const OPENFIGI_RETRY_TTL_MS = 30 * 60 * 1000; // Retry after 30 min if OpenFIGI temporarily fails/rate-limits
+
+let openFigiSpecialOmoCache: {
+  expiresAt: number;
+  syncedAt: string | null;
+  specs: SpecialOmoBillSpec[];
+} | null = null;
+let openFigiSpecialOmoInFlight: Promise<SpecialOmoBillSpec[]> | null = null;
+
+function mergeSpecialOmoSpecs(
+  baseline: SpecialOmoBillSpec[],
+  discovered: SpecialOmoBillSpec[]
+): SpecialOmoBillSpec[] {
+  const byDate = new Map<string, SpecialOmoBillSpec>();
+  for (const item of baseline) {
+    byDate.set(item.maturityDate, item);
+  }
+  for (const item of discovered) {
+    const existing = byDate.get(item.maturityDate);
+    if (existing) {
+      byDate.set(item.maturityDate, {
+        ...item,
+        amountBn: existing.amountBn ?? item.amountBn,
+      });
+    } else {
+      byDate.set(item.maturityDate, item);
+    }
+  }
+  return [...byDate.values()].sort((a, b) => a.maturityDate.localeCompare(b.maturityDate));
+}
+
+async function fetchOpenFigiNonTuesdayOmoBills(todayIso: string): Promise<SpecialOmoBillSpec[]> {
+  const discovered: SpecialOmoBillSpec[] = [];
+  const seenDates = new Set<string>();
+  let start: string | undefined;
+
+  for (let page = 0; page < 3; page++) {
+    const body: Record<string, unknown> = {
+      query: 'NGOMOB',
+      maturity: [todayIso, null],
+    };
+    if (start) body.start = start;
+
+    const res = await fetchWithTimeout('https://api.openfigi.com/v3/filter', 12000, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      throw new Error(`OpenFIGI HTTP ${res.status}`);
+    }
+
+    const json = (await res.json()) as {
+      data?: Array<{ ticker?: string; name?: string }>;
+      next?: string;
+    };
+
+    for (const row of json.data ?? []) {
+      const rawTicker = String(row.ticker ?? row.name ?? '').trim();
+      const match = rawTicker.match(/NGOMOB\s+0\s+(\d{2})\/(\d{2})\/(\d{2})(?:\s+(\d+)D)?/i);
+      if (!match) continue;
+      const month = Number(match[1]);
+      const day = Number(match[2]);
+      const year = 2000 + Number(match[3]);
+      if (month < 1 || month > 12 || day < 1 || day > 31) continue;
+
+      const maturityDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      if (maturityDate < todayIso || seenDates.has(maturityDate)) continue;
+
+      // Standard CBN OMO auctions mature on Tuesdays (UTCDay === 2).
+      // Non-Tuesday active NGOMOB lines represent Special / Bilateral OMO bills.
+      const dow = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+      if (dow === 2) continue;
+
+      seenDates.add(maturityDate);
+      const tenorDays = match[4] ? Number.parseInt(match[4], 10) : undefined;
+      discovered.push(
+        buildSpecialOmoSpec(
+          maturityDate,
+          rawTicker,
+          Number.isFinite(tenorDays) ? tenorDays : undefined
+        )
+      );
+    }
+
+    if (!json.next) break;
+    start = json.next;
+  }
+
+  return discovered;
+}
+
+async function getActiveSpecialOmoBills(forceRefresh = false): Promise<SpecialOmoBillSpec[]> {
+  if (!forceRefresh && openFigiSpecialOmoCache && Date.now() < openFigiSpecialOmoCache.expiresAt) {
+    return openFigiSpecialOmoCache.specs;
+  }
+  if (openFigiSpecialOmoInFlight) {
+    return openFigiSpecialOmoInFlight;
+  }
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const run = (async (): Promise<SpecialOmoBillSpec[]> => {
+    try {
+      const prevDates = new Set(
+        (openFigiSpecialOmoCache?.specs ?? SPECIAL_OMO_BILLS).map((s) => s.maturityDate)
+      );
+      const discovered = await fetchOpenFigiNonTuesdayOmoBills(todayIso);
+      const merged = mergeSpecialOmoSpecs(
+        SPECIAL_OMO_BILLS.filter((s) => s.maturityDate >= todayIso),
+        discovered
+      );
+      const hasNew = merged.some((s) => !prevDates.has(s.maturityDate));
+      openFigiSpecialOmoCache = {
+        expiresAt: Date.now() + OPENFIGI_SPECIAL_OMO_TTL_MS,
+        syncedAt: new Date().toISOString(),
+        specs: merged,
+      };
+      if (hasNew) {
+        maturitiesCache = null;
+        secondaryMarketCache = null;
+      }
+      console.log(
+        `OpenFIGI daily Special OMO sync complete: ${discovered.length} non-Tuesday bills found (${merged.length} active total).`
+      );
+      return merged;
+    } catch (err) {
+      console.warn('OpenFIGI Special OMO sync failed (using cached/baseline list):', err);
+      const fallback = (openFigiSpecialOmoCache?.specs ?? SPECIAL_OMO_BILLS).filter(
+        (s) => s.maturityDate >= todayIso
+      );
+      openFigiSpecialOmoCache = {
+        expiresAt: Date.now() + OPENFIGI_RETRY_TTL_MS,
+        syncedAt: openFigiSpecialOmoCache?.syncedAt ?? null,
+        specs: fallback,
+      };
+      return fallback;
+    }
+  })();
+
+  openFigiSpecialOmoInFlight = run;
+  try {
+    return await run;
+  } finally {
+    if (openFigiSpecialOmoInFlight === run) {
+      openFigiSpecialOmoInFlight = null;
+    }
+  }
+}
+
 let maturitiesInFlight: Promise<MaturitiesApiResponse> | null = null;
 
 async function getUpcomingMaturities(forceRefresh = false): Promise<MaturitiesApiResponse> {
@@ -2602,8 +2766,9 @@ async function getUpcomingMaturities(forceRefresh = false): Promise<MaturitiesAp
     }
   }
 
-  // 1b. Active CBN Special / Bilateral OMO Maturities (off-API Thursday maturities from institutional registry)
-  for (const spec of SPECIAL_OMO_BILLS) {
+  // 1b. Active CBN Special / Bilateral OMO Maturities (daily OpenFIGI non-Tuesday NGOMOB sync)
+  const activeSpecialOmoBills = await getActiveSpecialOmoBills(false);
+  for (const spec of activeSpecialOmoBills) {
     if (spec.maturityDate < windowStart || spec.maturityDate > windowEnd) continue;
     const alreadyInCbn = events.some(
       (e) => e.category === 'OMO' && e.date === spec.maturityDate
@@ -2614,7 +2779,7 @@ async function getUpcomingMaturities(forceRefresh = false): Promise<MaturitiesAp
       id: `mat-special-omo-${spec.maturityDate}`,
       date: spec.maturityDate,
       category: 'OMO',
-      title: 'Special OMO Maturity',
+      title: spec.tenorDays ? `${spec.tenorDays}-Day Special OMO Maturity` : 'Special OMO Maturity',
       subtitle: spec.subtitle,
       amountBn,
       amountRangeLabel: amountBn > 0 ? undefined : 'Undisclosed',
@@ -3813,8 +3978,9 @@ async function getSecondaryMarketData(
     });
   }
 
-  // 4c. Append unexpired CBN Special / Bilateral OMO bills (interpolated along live FMDQ OMO curve)
-  for (const spec of SPECIAL_OMO_BILLS) {
+  // 4c. Append unexpired CBN Special / Bilateral OMO bills (daily OpenFIGI sync, interpolated along live FMDQ OMO curve)
+  const activeSpecialOmoBills = await getActiveSpecialOmoBills(false);
+  for (const spec of activeSpecialOmoBills) {
     if (spec.maturityDate <= todayIso) continue;
     const key = `OMO|${spec.maturityDate}`;
     if (seenBillKeys.has(key)) continue;
@@ -4491,6 +4657,13 @@ async function startServer() {
       .catch(() => undefined);
     // Start warming up the upcoming auction schedule automatically in the background
     scheduleNextAuctionRefresh(1500);
+    // Automated daily OpenFIGI sync for future non-Tuesday Special OMO bills
+    setTimeout(() => {
+      void getActiveSpecialOmoBills(true).catch(() => undefined);
+    }, 3000);
+    setInterval(() => {
+      void getActiveSpecialOmoBills(true).catch(() => undefined);
+    }, OPENFIGI_SPECIAL_OMO_TTL_MS);
   });
 }
 
