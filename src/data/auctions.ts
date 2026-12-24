@@ -7,6 +7,46 @@ import { computeTrueYield } from '../utils/formatters.ts';
  */
 export const AUCTION_RESULTS: AuctionRecord[] = [
   {
+    id: 'omo-2026-12-24',
+    type: 'OMO',
+    status: 'published',
+    auctionDate: '2026-12-24',
+    settlementDate: '2026-12-25',
+    issuer: 'CBN',
+    summary:
+      'CBN Open Market Operations auction offered ₦2.00T across 2 bills, drawing ₦2.44T in bids and allotting ₦1.50T (1.63x cover); 327-Day stopped at 17.00%.',
+    mprAtAuction: 23.0,
+    sourceLabel: 'CBN Official Government Securities API',
+    tranches: [
+      {
+        tenor: '131-Day',
+        maturityDate: '2027-05-04',
+        daysToMaturity: 131,
+        offeredBn: 1000.0,
+        subscribedBn: 614.25,
+        allottedBn: 338.34,
+        stopRate: 18.45,
+        rateChangeBps: null,
+        secondaryRate: computeTrueYield(18.45, 131),
+        secondaryRateLabel: 'True Yield',
+        bidRange: '18.15% – 19.96% (Successful: 18.15% – 18.45%)',
+      },
+      {
+        tenor: '327-Day',
+        maturityDate: '2027-11-16',
+        daysToMaturity: 327,
+        offeredBn: 1000.0,
+        subscribedBn: 1826.8,
+        allottedBn: 1161.32,
+        stopRate: 17.0,
+        rateChangeBps: null,
+        secondaryRate: computeTrueYield(17.0, 327),
+        secondaryRateLabel: 'True Yield',
+        bidRange: '16.78% – 17.90% (Successful: 16.78% – 17.00%)',
+      },
+    ],
+  },
+  {
     id: 'ntb-2026-12-23',
     type: 'NTB',
     status: 'published',

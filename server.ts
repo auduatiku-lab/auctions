@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { GoogleGenAI } from '@google/genai';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { extractText } from 'unpdf';
 import { fileURLToPath } from 'url';
@@ -4560,6 +4561,11 @@ async function getFxMarketData(forceRefresh = false): Promise<FxApiResponse> {
 async function startServer() {
   const app = express();
 
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    next();
+  });
+
   app.get('/api/auctions', async (req, res) => {
     try {
       const forceRefresh = req.query.refresh === 'true';
@@ -4632,7 +4638,13 @@ async function startServer() {
     }
   });
 
-  if (process.env.NODE_ENV !== 'production') {
+  const distDir = path.resolve(__dirname, 'dist');
+  const serveBuiltDist =
+    process.env.NODE_ENV === 'production' ||
+    (process.env.npm_lifecycle_event === 'start' &&
+      fs.existsSync(path.join(distDir, 'index.html')));
+
+  if (!serveBuiltDist) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -4640,7 +4652,6 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
