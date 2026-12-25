@@ -2,21 +2,21 @@ import type { FxApiResponse } from '../types/auction.ts';
 
 /**
  * Verified USD/NGN official (CBN NFEM) and Lagos parallel market snapshot.
- * Automatically replaced at runtime by live /api/fx data from CBN & Lagos market feeds.
+ * Automatically synced from CBN & Lagos market feeds and replaced live at runtime.
  */
 export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
-  "fetchedAt": "2026-12-24T22:42:10.580Z",
+  "fetchedAt": "2026-12-25T11:12:07.841Z",
   "liveCbnConnected": true,
   "liveParallelConnected": true,
   "liveIntradayConnected": true,
   "intraday": {
-    "rate": 1395.09,
-    "dayLow": 1392.32,
-    "dayHigh": 1398.4,
-    "previousClose": 1397.5,
-    "changeNaira": -2.41,
-    "changePct": -0.17,
-    "updatedAt": "2026-12-24T22:01:58.000Z",
+    "rate": 1394.95,
+    "dayLow": 1394.95,
+    "dayHigh": 1395.09,
+    "previousClose": 1395.09,
+    "changeNaira": -0.14,
+    "changePct": -0.01,
+    "updatedAt": "2026-12-25T00:17:22.000Z",
     "sourceLabel": "Interbank Indicative Feed (Intraday)"
   },
   "official": {
@@ -34,7 +34,7 @@ export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
     "offer": 1510,
     "mid": 1501,
     "spread": 18,
-    "asOfDate": "2026-12-24",
+    "asOfDate": "2026-12-25",
     "changeNaira": 0,
     "changePct": 0,
     "sourceLabel": "Lagos Parallel Market (BDC / Street)"

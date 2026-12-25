@@ -4638,6 +4638,18 @@ async function startServer() {
     }
   });
 
+  app.get('/api/special-omo', async (req, res) => {
+    try {
+      const forceRefresh = req.query.refresh === 'true';
+      const bills = await getActiveSpecialOmoBills(forceRefresh);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ bills });
+    } catch (error) {
+      console.error('Error serving /api/special-omo:', error);
+      res.status(500).json({ error: 'Failed to load Special OMO bills' });
+    }
+  });
+
   const distDir = path.resolve(__dirname, 'dist');
   const serveBuiltDist =
     process.env.NODE_ENV === 'production' ||
