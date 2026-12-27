@@ -1,6 +1,8 @@
 import { FALLBACK_FX_SNAPSHOT } from '../data/fallbackFx';
 import type { FxApiResponse, FxHistoryRow, FxRateQuote } from '../types/auction';
 
+const FX_CACHE_KEY = 'naira_fx_latest_cache_v1';
+
 const MONTH_MAP: Record<string, string> = {
   january: '01',
   february: '02',
@@ -20,7 +22,7 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
-function getLagosTodayIso(): string {
+export function getLagosTodayIso(): string {
   try {
     const formatted = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Africa/Lagos',
@@ -37,28 +39,144 @@ function getLagosTodayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+function getLatestFxDate(fx: FxApiResponse): string {
+  const offDate = fx.official?.asOfDate ?? '';
+  const parDate = fx.parallel?.asOfDate ?? '';
+  return parDate > offDate ? parDate : offDate;
+}
+
+export function loadCachedFxSnapshot(): FxApiResponse | null {
+  try {
+    const raw = window.localStorage.getItem(FX_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as FxApiResponse;
+    if (parsed && parsed.official && parsed.parallel && Array.isArray(parsed.history)) {
+      return parsed;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+export function saveCachedFxSnapshot(data: FxApiResponse): void {
+  try {
+    window.localStorage.setItem(FX_CACHE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+/**
+ * Returns the freshest known FX snapshot immediately ONLY if it is already
+ * current for today's Lagos date; otherwise returns null so the FX tab never
+ * flashes yesterday's stale date while today's live quote finishes loading.
+ */
+export function getInitialFxSnapshot(): FxApiResponse | null {
+  const todayLagos = getLagosTodayIso();
+  const cached = loadCachedFxSnapshot();
+  const best =
+    cached && getLatestFxDate(cached) >= getLatestFxDate(FALLBACK_FX_SNAPSHOT)
+      ? cached
+      : FALLBACK_FX_SNAPSHOT;
+
+  return getLatestFxDate(best) >= todayLagos ? best : null;
+}
+
+export function getBestOfflineFxSnapshot(): FxApiResponse {
+  const cached = loadCachedFxSnapshot();
+  if (cached && getLatestFxDate(cached) >= getLatestFxDate(FALLBACK_FX_SNAPSHOT)) {
+    return cached;
+  }
+  return FALLBACK_FX_SNAPSHOT;
+}
+
 function parseNumeric(raw: string): number {
   const num = Number.parseFloat(raw.replace(/,/g, '').trim());
   return Number.isFinite(num) ? num : 0;
 }
 
+async function fetchIntradaySpotRate(): Promise<{
+  rate: number;
+  updatedAt: string;
+} | null> {
+  // 1. Primary browser-direct live intraday FX feed: Coinbase USD/NGN (CORS *, live intraday)
+  try {
+    const cbController = new AbortController();
+    const cbTimer = window.setTimeout(() => cbController.abort(), 5000);
+    const cbRes = await fetch('https://api.coinbase.com/v2/exchange-rates?currency=USD', {
+      signal: cbController.signal,
+      cache: 'no-store',
+    });
+    window.clearTimeout(cbTimer);
+    if (cbRes.ok) {
+      const cbData = (await cbRes.json()) as { data?: { rates?: { NGN?: string } } };
+      const ngnRate = Number.parseFloat(String(cbData?.data?.rates?.NGN ?? ''));
+      if (Number.isFinite(ngnRate) && ngnRate >= 500 && ngnRate <= 5000) {
+        return {
+          rate: round2(ngnRate),
+          updatedAt: new Date().toISOString(),
+        };
+      }
+    }
+  } catch {
+    // Fall through to secondary live browser feed
+  }
+
+  // 2. Secondary browser-direct live intraday feed: CoinGecko USDC/NGN (CORS *, live intraday)
+  try {
+    const cgController = new AbortController();
+    const cgTimer = window.setTimeout(() => cgController.abort(), 5000);
+    const cgRes = await fetch(
+      'https://api.coingecko.com/api/v3/simple/price?ids=usd-coin&vs_currencies=ngn&include_last_updated_at=true',
+      { signal: cgController.signal, cache: 'no-store' }
+    );
+    window.clearTimeout(cgTimer);
+    if (cgRes.ok) {
+      const cgData = (await cgRes.json()) as {
+        'usd-coin'?: { ngn?: number; last_updated_at?: number };
+      };
+      const ngnRate = Number(cgData?.['usd-coin']?.ngn);
+      if (Number.isFinite(ngnRate) && ngnRate >= 500 && ngnRate <= 5000) {
+        const ts = Number(cgData?.['usd-coin']?.last_updated_at);
+        const updatedAt =
+          Number.isFinite(ts) && ts > 1_000_000_000
+            ? new Date(ts * 1000).toISOString()
+            : new Date().toISOString();
+        return {
+          rate: round2(ngnRate),
+          updatedAt,
+        };
+      }
+    }
+  } catch {
+    // Ignore errors
+  }
+
+  return null;
+}
+
 /**
  * Direct browser-side live FX fetch used when `/api/fx` is unavailable
  * (e.g. static frontend deployments where `server.ts` is not running).
- * Fetches from abokiforex.app which serves `Access-Control-Allow-Origin: *`.
+ * Fetches abokiforex.app and intraday USD/NGN in parallel for fast first-click readiness.
  */
 export async function fetchLiveFxFromBrowser(): Promise<FxApiResponse | null> {
   try {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 8000);
-    const res = await fetch('https://abokiforex.app/', {
-      signal: controller.signal,
-      cache: 'no-store',
-    });
-    window.clearTimeout(timer);
-    if (!res.ok) return null;
+    const timer = window.setTimeout(() => controller.abort(), 7000);
 
-    const html = await res.text();
+    const [abokiRes, intradayLive] = await Promise.all([
+      fetch('https://abokiforex.app/', {
+        signal: controller.signal,
+        cache: 'no-store',
+      }).finally(() => window.clearTimeout(timer)),
+      fetchIntradaySpotRate(),
+    ]);
+
+    if (!abokiRes.ok) return null;
+
+    const html = await abokiRes.text();
     const text = html
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -68,7 +186,7 @@ export async function fetchLiveFxFromBrowser(): Promise<FxApiResponse | null> {
       .replace(/\s+/g, ' ')
       .trim();
 
-    // Parse "Rates updated 23 December 2026"
+    // Parse "Rates updated 27 December 2026"
     let updatedDate = getLagosTodayIso();
     const dateMatch = text.match(/Rates\s+updated\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/i);
     if (dateMatch) {
@@ -182,65 +300,11 @@ export async function fetchLiveFxFromBrowser(): Promise<FxApiResponse | null> {
     }
 
     let intraday = FALLBACK_FX_SNAPSHOT.intraday ?? null;
-    let liveIntradayConnected = false;
-
+    const liveIntradayConnected = Boolean(intradayLive);
     const todayLagosIso = getLagosTodayIso();
-    let liveRate: number | null = null;
-    let liveUpdatedAt = new Date().toISOString();
 
-    // 1. Primary browser-direct live intraday FX feed: Coinbase USD/NGN (CORS *, live intraday)
-    try {
-      const cbController = new AbortController();
-      const cbTimer = window.setTimeout(() => cbController.abort(), 6000);
-      const cbRes = await fetch('https://api.coinbase.com/v2/exchange-rates?currency=USD', {
-        signal: cbController.signal,
-        cache: 'no-store',
-      });
-      window.clearTimeout(cbTimer);
-      if (cbRes.ok) {
-        const cbData = (await cbRes.json()) as { data?: { rates?: { NGN?: string } } };
-        const ngnRate = Number.parseFloat(String(cbData?.data?.rates?.NGN ?? ''));
-        if (Number.isFinite(ngnRate) && ngnRate >= 500 && ngnRate <= 5000) {
-          liveRate = round2(ngnRate);
-          liveUpdatedAt = new Date().toISOString();
-          liveIntradayConnected = true;
-        }
-      }
-    } catch {
-      // Fall through to secondary live browser feed
-    }
-
-    // 2. Secondary browser-direct live intraday feed: CoinGecko USDC/NGN (CORS *, live intraday)
-    if (liveRate === null) {
-      try {
-        const cgController = new AbortController();
-        const cgTimer = window.setTimeout(() => cgController.abort(), 6000);
-        const cgRes = await fetch(
-          'https://api.coingecko.com/api/v3/simple/price?ids=usd-coin&vs_currencies=ngn&include_last_updated_at=true',
-          { signal: cgController.signal, cache: 'no-store' }
-        );
-        window.clearTimeout(cgTimer);
-        if (cgRes.ok) {
-          const cgData = (await cgRes.json()) as {
-            'usd-coin'?: { ngn?: number; last_updated_at?: number };
-          };
-          const ngnRate = Number(cgData?.['usd-coin']?.ngn);
-          if (Number.isFinite(ngnRate) && ngnRate >= 500 && ngnRate <= 5000) {
-            liveRate = round2(ngnRate);
-            const ts = Number(cgData?.['usd-coin']?.last_updated_at);
-            liveUpdatedAt =
-              Number.isFinite(ts) && ts > 1_000_000_000
-                ? new Date(ts * 1000).toISOString()
-                : new Date().toISOString();
-            liveIntradayConnected = true;
-          }
-        }
-      } catch {
-        // Retain snapshot intraday quote if live feeds fail
-      }
-    }
-
-    if (liveRate !== null) {
+    if (intradayLive) {
+      const liveRate = intradayLive.rate;
       // Maintain today's intraday Low / High across refreshes
       let dayLow = liveRate;
       let dayHigh = liveRate;
@@ -287,7 +351,7 @@ export async function fetchLiveFxFromBrowser(): Promise<FxApiResponse | null> {
         previousClose: prevRef,
         changeNaira,
         changePct,
-        updatedAt: liveUpdatedAt,
+        updatedAt: intradayLive.updatedAt,
         sourceLabel: 'Interbank Indicative Feed (Intraday)',
       };
     }

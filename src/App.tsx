@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AUCTION_RESULTS } from './data/auctions';
 import { applyDynamicBondTotalIssuance } from './data/bondIssuance';
-import { FALLBACK_FX_SNAPSHOT } from './data/fallbackFx';
 import { Header } from './components/Header';
 import { AuctionFeedCard } from './components/AuctionFeedCard';
 import { BillsAuctionOutlookNote } from './components/BillsAuctionOutlookNote';
@@ -34,7 +33,12 @@ import {
   getFallbackNextAuction,
   getFallbackSecondaryMarket,
 } from './utils/fallbackData';
-import { fetchLiveFxFromBrowser } from './utils/liveFxClient';
+import {
+  fetchLiveFxFromBrowser,
+  getBestOfflineFxSnapshot,
+  getInitialFxSnapshot,
+  saveCachedFxSnapshot,
+} from './utils/liveFxClient';
 
 const STORAGE_KEY = 'naira_auctions_user_updates_v1';
 const PAGE_SIZE = 20;
@@ -112,8 +116,8 @@ export default function App() {
     getFallbackSecondaryMarket()
   );
   const [isLoadingSecondary, setIsLoadingSecondary] = useState(false);
-  const [fxData, setFxData] = useState<FxApiResponse | null>(FALLBACK_FX_SNAPSHOT);
-  const [isLoadingFx, setIsLoadingFx] = useState(false);
+  const [fxData, setFxData] = useState<FxApiResponse | null>(() => getInitialFxSnapshot());
+  const [isLoadingFx, setIsLoadingFx] = useState(() => getInitialFxSnapshot() === null);
   const [activeType, setActiveType] = useState<ActiveTab>('MATURITIES');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
@@ -213,7 +217,9 @@ export default function App() {
       const res = await fetch('/api/fx', { cache: 'no-store' });
       const data = await parseJsonResponse<FxApiResponse>(res);
       if (data.official && data.parallel) {
+        saveCachedFxSnapshot(data);
         setFxData(data);
+        setIsLoadingFx(false);
         return;
       }
     } catch {
@@ -222,11 +228,14 @@ export default function App() {
     try {
       const browserLive = await fetchLiveFxFromBrowser();
       if (browserLive) {
+        saveCachedFxSnapshot(browserLive);
         setFxData(browserLive);
+        return;
       }
     } catch {
-      // Retain verified FX snapshot on network error
+      // Fall back to best offline snapshot if live feeds fail
     } finally {
+      setFxData((prev) => prev ?? getBestOfflineFxSnapshot());
       setIsLoadingFx(false);
     }
   }, []);
