@@ -29,7 +29,7 @@ jobs:
           package-manager-cache: false
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --no-package-lock --legacy-peer-deps
 
       - name: Fetch live CBN, FMDQ, DMO, OpenFIGI & FX data
         run: npm run sync-data
