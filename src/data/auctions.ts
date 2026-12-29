@@ -7,6 +7,45 @@ import type { AuctionRecord } from '../types/auction.ts';
  */
 export const AUCTION_RESULTS: AuctionRecord[] = [
   {
+    "id": "omo-2026-12-29",
+    "type": "OMO",
+    "status": "published",
+    "auctionDate": "2026-12-29",
+    "settlementDate": "2026-12-30",
+    "issuer": "CBN",
+    "summary": "CBN Open Market Operations auction offered ₦2.00T across 2 bills, drawing ₦2.68T in bids and allotting ₦1.66T (1.61x cover); 336-Day stopped at 16.90%.",
+    "mprAtAuction": 23,
+    "sourceLabel": "CBN Official Government Securities API",
+    "tranches": [
+      {
+        "tenor": "147-Day",
+        "maturityDate": "2027-05-25",
+        "daysToMaturity": 147,
+        "offeredBn": 1000,
+        "subscribedBn": 1050.88,
+        "allottedBn": 1039.58,
+        "stopRate": 18.45,
+        "rateChangeBps": 121,
+        "secondaryRate": 19.93,
+        "secondaryRateLabel": "True Yield",
+        "bidRange": "18.24% – 18.65% (Successful: 18.24% – 18.45%)"
+      },
+      {
+        "tenor": "336-Day",
+        "maturityDate": "2027-11-30",
+        "daysToMaturity": 336,
+        "offeredBn": 1000,
+        "subscribedBn": 1625.87,
+        "allottedBn": 621.48,
+        "stopRate": 16.9,
+        "rateChangeBps": null,
+        "secondaryRate": 20.01,
+        "secondaryRateLabel": "True Yield",
+        "bidRange": "16.88% – 17.75% (Successful: 16.88% – 16.90%)"
+      }
+    ]
+  },
+  {
     "id": "omo-2026-12-24",
     "type": "OMO",
     "status": "published",

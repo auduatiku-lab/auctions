@@ -5,28 +5,28 @@ import type { FxApiResponse } from '../types/auction.ts';
  * Automatically synced from CBN & Lagos market feeds and replaced live at runtime.
  */
 export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
-  "fetchedAt": "2026-12-29T02:42:27.052Z",
+  "fetchedAt": "2026-12-29T16:05:21.739Z",
   "liveCbnConnected": true,
   "liveParallelConnected": true,
   "liveIntradayConnected": true,
   "intraday": {
-    "rate": 1388,
-    "dayLow": 1388,
-    "dayHigh": 1388,
+    "rate": 1385.95,
+    "dayLow": 1385.95,
+    "dayHigh": 1393.82,
     "previousClose": 1388,
-    "changeNaira": 0,
-    "changePct": 0,
-    "updatedAt": "2026-12-29T01:51:53.000Z",
+    "changeNaira": -2.05,
+    "changePct": -0.15,
+    "updatedAt": "2026-12-29T15:45:44.000Z",
     "sourceLabel": "Interbank Indicative Feed (Intraday)"
   },
   "official": {
-    "bid": 1396.46,
-    "offer": 1397.46,
-    "mid": 1396.96,
+    "bid": 1389.9,
+    "offer": 1390.9,
+    "mid": 1390.4,
     "spread": 1,
-    "asOfDate": "2026-12-24",
-    "changeNaira": -2.48,
-    "changePct": -0.18,
+    "asOfDate": "2026-12-29",
+    "changeNaira": -6.56,
+    "changePct": -0.47,
     "sourceLabel": "CBN Official Spot Close (NFEM)"
   },
   "parallel": {
@@ -40,12 +40,20 @@ export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
     "sourceLabel": "Lagos Parallel Market (BDC / Street)"
   },
   "premium": {
-    "bidGapNaira": 95.54,
-    "offerGapNaira": 112.54,
-    "midGapNaira": 104.04,
-    "midGapPct": 7.45
+    "bidGapNaira": 102.1,
+    "offerGapNaira": 119.1,
+    "midGapNaira": 110.6,
+    "midGapPct": 7.95
   },
   "history": [
+    {
+      "date": "2026-12-29",
+      "bid": 1389.9,
+      "mid": 1390.4,
+      "offer": 1390.9,
+      "changeNaira": -6.56,
+      "changePct": -0.47
+    },
     {
       "date": "2026-12-24",
       "bid": 1396.46,
@@ -197,14 +205,6 @@ export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
       "offer": 1381.29,
       "changeNaira": 13.84,
       "changePct": 1.01
-    },
-    {
-      "date": "2026-11-27",
-      "bid": 1366.45,
-      "mid": 1366.95,
-      "offer": 1367.45,
-      "changeNaira": -20.44,
-      "changePct": -1.47
     }
   ]
 };

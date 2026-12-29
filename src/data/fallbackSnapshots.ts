@@ -14,7 +14,7 @@ export interface FallbackBillTranche {
 }
 
 export const FALLBACK_CALENDARS_SNAPSHOT: CalendarsApiResponse = {
-  "fetchedAt": "2026-12-29T02:42:40.356Z",
+  "fetchedAt": "2026-12-29T16:05:32.129Z",
   "ntbQuarters": [
     {
       "quarterKey": "2026-Q4",
@@ -795,7 +795,7 @@ export const FALLBACK_CALENDARS_SNAPSHOT: CalendarsApiResponse = {
 };
 
 export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
-  "fetchedAt": "2026-12-29T02:42:33.755Z",
+  "fetchedAt": "2026-12-29T16:05:27.026Z",
   "asOfDate": "2026-12-24",
   "liveFmdqConnected": true,
   "moneyMarket": {
@@ -1499,6 +1499,23 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "asOfDate": "2026-12-24"
     },
     {
+      "id": "sec-bill-omo-2027-05-25",
+      "security": "OMO 25-May-27",
+      "type": "OMO",
+      "maturityDate": "2027-05-25",
+      "daysToMaturity": 147,
+      "bidDiscount": 18,
+      "offerDiscount": 17.6,
+      "closingDiscount": 17.8,
+      "closingYield": 19.17,
+      "changeBps": null,
+      "outstandingBn": 1039.58,
+      "tradedVolumeBn": null,
+      "tradedRatePct": null,
+      "quoteSource": "Curve",
+      "asOfDate": "2026-12-24"
+    },
+    {
       "id": "sec-bill-omo-2027-05-26",
       "security": "OMO 26-May-27",
       "type": "OMO",
@@ -1952,6 +1969,23 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "closingYield": 19.99,
       "changeBps": null,
       "outstandingBn": 625.08,
+      "tradedVolumeBn": null,
+      "tradedRatePct": null,
+      "quoteSource": "Curve",
+      "asOfDate": "2026-12-24"
+    },
+    {
+      "id": "sec-bill-omo-2027-11-30",
+      "security": "OMO 30-Nov-27",
+      "type": "OMO",
+      "maturityDate": "2027-11-30",
+      "daysToMaturity": 336,
+      "bidDiscount": 17.78,
+      "offerDiscount": 17.38,
+      "closingDiscount": 17.58,
+      "closingYield": 20.97,
+      "changeBps": null,
+      "outstandingBn": 621.48,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
@@ -3094,6 +3128,15 @@ export const FALLBACK_UNEXPIRED_BILLS: FallbackBillTranche[] = [
     "stopRate": 16.15
   },
   {
+    "type": "OMO",
+    "auctionDate": "2026-12-29",
+    "maturityDate": "2027-05-25",
+    "tenor": "147-Day",
+    "daysToMaturity": 147,
+    "allottedBn": 1039.58,
+    "stopRate": 18.45
+  },
+  {
     "type": "NTB",
     "auctionDate": "2026-11-25",
     "maturityDate": "2027-05-27",
@@ -3344,6 +3387,15 @@ export const FALLBACK_UNEXPIRED_BILLS: FallbackBillTranche[] = [
     "daysToMaturity": 364,
     "allottedBn": 625.08,
     "stopRate": 16.6
+  },
+  {
+    "type": "OMO",
+    "auctionDate": "2026-12-29",
+    "maturityDate": "2027-11-30",
+    "tenor": "336-Day",
+    "daysToMaturity": 336,
+    "allottedBn": 621.48,
+    "stopRate": 16.9
   },
   {
     "type": "NTB",
