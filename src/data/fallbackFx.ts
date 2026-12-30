@@ -5,28 +5,28 @@ import type { FxApiResponse } from '../types/auction.ts';
  * Automatically synced from CBN & Lagos market feeds and replaced live at runtime.
  */
 export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
-  "fetchedAt": "2026-12-29T16:05:21.739Z",
+  "fetchedAt": "2026-12-30T15:39:27.728Z",
   "liveCbnConnected": true,
   "liveParallelConnected": true,
   "liveIntradayConnected": true,
   "intraday": {
-    "rate": 1385.95,
-    "dayLow": 1385.95,
-    "dayHigh": 1393.82,
-    "previousClose": 1388,
-    "changeNaira": -2.05,
+    "rate": 1383.87,
+    "dayLow": 1383.87,
+    "dayHigh": 1385.95,
+    "previousClose": 1385.95,
+    "changeNaira": -2.08,
     "changePct": -0.15,
-    "updatedAt": "2026-12-29T15:45:44.000Z",
+    "updatedAt": "2026-12-30T14:09:27.000Z",
     "sourceLabel": "Interbank Indicative Feed (Intraday)"
   },
   "official": {
-    "bid": 1389.9,
-    "offer": 1390.9,
-    "mid": 1390.4,
+    "bid": 1386.11,
+    "offer": 1387.11,
+    "mid": 1386.61,
     "spread": 1,
-    "asOfDate": "2026-12-29",
-    "changeNaira": -6.56,
-    "changePct": -0.47,
+    "asOfDate": "2026-12-30",
+    "changeNaira": -3.79,
+    "changePct": -0.27,
     "sourceLabel": "CBN Official Spot Close (NFEM)"
   },
   "parallel": {
@@ -34,18 +34,26 @@ export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
     "offer": 1510,
     "mid": 1501,
     "spread": 18,
-    "asOfDate": "2026-12-29",
+    "asOfDate": "2026-12-30",
     "changeNaira": 0,
     "changePct": 0,
     "sourceLabel": "Lagos Parallel Market (BDC / Street)"
   },
   "premium": {
-    "bidGapNaira": 102.1,
-    "offerGapNaira": 119.1,
-    "midGapNaira": 110.6,
-    "midGapPct": 7.95
+    "bidGapNaira": 105.89,
+    "offerGapNaira": 122.89,
+    "midGapNaira": 114.39,
+    "midGapPct": 8.25
   },
   "history": [
+    {
+      "date": "2026-12-30",
+      "bid": 1386.11,
+      "mid": 1386.61,
+      "offer": 1387.11,
+      "changeNaira": -3.79,
+      "changePct": -0.27
+    },
     {
       "date": "2026-12-29",
       "bid": 1389.9,
@@ -197,14 +205,6 @@ export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
       "offer": 1380.55,
       "changeNaira": -0.74,
       "changePct": -0.05
-    },
-    {
-      "date": "2026-11-30",
-      "bid": 1380.29,
-      "mid": 1380.79,
-      "offer": 1381.29,
-      "changeNaira": 13.84,
-      "changePct": 1.01
     }
   ]
 };
