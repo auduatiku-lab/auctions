@@ -14,7 +14,7 @@ export interface FallbackBillTranche {
 }
 
 export const FALLBACK_CALENDARS_SNAPSHOT: CalendarsApiResponse = {
-  "fetchedAt": "2026-12-30T15:39:37.526Z",
+  "fetchedAt": "2026-12-30T21:44:33.566Z",
   "ntbQuarters": [
     {
       "quarterKey": "2026-Q4",
@@ -795,11 +795,11 @@ export const FALLBACK_CALENDARS_SNAPSHOT: CalendarsApiResponse = {
 };
 
 export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
-  "fetchedAt": "2026-12-30T15:39:30.686Z",
-  "asOfDate": "2026-12-29",
+  "fetchedAt": "2026-12-30T21:44:28.885Z",
+  "asOfDate": "2026-12-30",
   "liveFmdqConnected": true,
   "moneyMarket": {
-    "overnightPct": 20.11,
+    "overnightPct": 20.16,
     "oprPct": 20
   },
   "turnover": {
@@ -819,16 +819,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-01-05",
       "daysToMaturity": 6,
-      "bidDiscount": 20,
-      "offerDiscount": 19.6,
-      "closingDiscount": 19.8,
-      "closingYield": 19.86,
+      "bidDiscount": 20.13,
+      "offerDiscount": 19.73,
+      "closingDiscount": 19.93,
+      "closingYield": 20,
       "changeBps": null,
       "outstandingBn": 2183.1,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-01-07",
@@ -839,13 +839,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 17.75,
       "offerDiscount": 17.45,
       "closingDiscount": 17.6,
-      "closingYield": 17.68,
-      "changeBps": -4,
+      "closingYield": 17.67,
+      "changeBps": -1,
       "outstandingBn": 1040.09,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.6,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-special-omo-2027-01-07",
@@ -853,17 +853,17 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-01-07",
       "daysToMaturity": 8,
-      "bidDiscount": 20,
-      "offerDiscount": 19.6,
-      "closingDiscount": 19.8,
-      "closingYield": 19.89,
+      "bidDiscount": 20.13,
+      "offerDiscount": 19.73,
+      "closingDiscount": 19.93,
+      "closingYield": 20.02,
       "changeBps": null,
       "outstandingBn": null,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
       "isSpecialOmo": true,
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-01-12",
@@ -871,16 +871,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-01-12",
       "daysToMaturity": 13,
-      "bidDiscount": 19.95,
-      "offerDiscount": 19.65,
-      "closingDiscount": 19.8,
-      "closingYield": 19.95,
-      "changeBps": 4,
+      "bidDiscount": 20.08,
+      "offerDiscount": 19.78,
+      "closingDiscount": 19.93,
+      "closingYield": 20.07,
+      "changeBps": 12,
       "outstandingBn": 3700,
       "tradedVolumeBn": null,
-      "tradedRatePct": 19.8,
+      "tradedRatePct": 19.93,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-01-14",
@@ -897,7 +897,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-special-omo-2027-01-14",
@@ -905,17 +905,17 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-01-14",
       "daysToMaturity": 15,
-      "bidDiscount": 19.94,
-      "offerDiscount": 19.54,
-      "closingDiscount": 19.74,
-      "closingYield": 19.9,
+      "bidDiscount": 20.06,
+      "offerDiscount": 19.66,
+      "closingDiscount": 19.86,
+      "closingYield": 20.02,
       "changeBps": null,
       "outstandingBn": null,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
       "isSpecialOmo": true,
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-01-19",
@@ -923,16 +923,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-01-19",
       "daysToMaturity": 20,
-      "bidDiscount": 19.8,
-      "offerDiscount": 19.4,
-      "closingDiscount": 19.6,
-      "closingYield": 19.81,
+      "bidDiscount": 19.9,
+      "offerDiscount": 19.5,
+      "closingDiscount": 19.7,
+      "closingYield": 19.91,
       "changeBps": null,
       "outstandingBn": 2108.46,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-special-omo-2027-01-21",
@@ -940,17 +940,17 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-01-21",
       "daysToMaturity": 22,
-      "bidDiscount": 19.74,
-      "offerDiscount": 19.34,
-      "closingDiscount": 19.54,
-      "closingYield": 19.77,
+      "bidDiscount": 19.83,
+      "offerDiscount": 19.43,
+      "closingDiscount": 19.63,
+      "closingYield": 19.87,
       "changeBps": null,
       "outstandingBn": null,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
       "isSpecialOmo": true,
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-01-26",
@@ -958,16 +958,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-01-26",
       "daysToMaturity": 27,
-      "bidDiscount": 19.6,
-      "offerDiscount": 19.2,
-      "closingDiscount": 19.4,
-      "closingYield": 19.68,
+      "bidDiscount": 19.66,
+      "offerDiscount": 19.26,
+      "closingDiscount": 19.46,
+      "closingYield": 19.74,
       "changeBps": null,
       "outstandingBn": 2464.64,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-01-28",
@@ -984,7 +984,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-special-omo-2027-01-28",
@@ -992,17 +992,17 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-01-28",
       "daysToMaturity": 29,
-      "bidDiscount": 19.54,
-      "offerDiscount": 19.14,
-      "closingDiscount": 19.34,
-      "closingYield": 19.64,
+      "bidDiscount": 19.6,
+      "offerDiscount": 19.2,
+      "closingDiscount": 19.4,
+      "closingYield": 19.7,
       "changeBps": null,
       "outstandingBn": null,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
       "isSpecialOmo": true,
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-02-02",
@@ -1010,16 +1010,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-02-02",
       "daysToMaturity": 34,
-      "bidDiscount": 19.35,
-      "offerDiscount": 19.05,
-      "closingDiscount": 19.2,
-      "closingYield": 19.56,
-      "changeBps": -16,
+      "bidDiscount": 19.38,
+      "offerDiscount": 19.08,
+      "closingDiscount": 19.23,
+      "closingYield": 19.58,
+      "changeBps": 2,
       "outstandingBn": 2786.32,
       "tradedVolumeBn": null,
-      "tradedRatePct": 19.2,
+      "tradedRatePct": 19.23,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-02-04",
@@ -1030,13 +1030,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 17.68,
       "offerDiscount": 17.38,
       "closingDiscount": 17.53,
-      "closingYield": 17.85,
-      "changeBps": -4,
+      "closingYield": 17.84,
+      "changeBps": -1,
       "outstandingBn": 831.18,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.53,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-02-09",
@@ -1044,16 +1044,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-02-09",
       "daysToMaturity": 41,
-      "bidDiscount": 19.26,
-      "offerDiscount": 18.86,
-      "closingDiscount": 19.06,
-      "closingYield": 19.48,
+      "bidDiscount": 19.27,
+      "offerDiscount": 18.87,
+      "closingDiscount": 19.07,
+      "closingYield": 19.49,
       "changeBps": null,
       "outstandingBn": 2942.77,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-02-11",
@@ -1070,7 +1070,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-02-16",
@@ -1078,16 +1078,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-02-16",
       "daysToMaturity": 48,
-      "bidDiscount": 19.12,
-      "offerDiscount": 18.72,
-      "closingDiscount": 18.92,
-      "closingYield": 19.4,
+      "bidDiscount": 19.1,
+      "offerDiscount": 18.7,
+      "closingDiscount": 18.9,
+      "closingYield": 19.38,
       "changeBps": null,
       "outstandingBn": 2010.53,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-02-23",
@@ -1095,16 +1095,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-02-23",
       "daysToMaturity": 55,
-      "bidDiscount": 18.99,
-      "offerDiscount": 18.59,
-      "closingDiscount": 18.79,
-      "closingYield": 19.34,
+      "bidDiscount": 18.94,
+      "offerDiscount": 18.54,
+      "closingDiscount": 18.74,
+      "closingYield": 19.28,
       "changeBps": null,
       "outstandingBn": 1404.05,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-02-25",
@@ -1121,7 +1121,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-03-02",
@@ -1129,16 +1129,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-03-02",
       "daysToMaturity": 62,
-      "bidDiscount": 18.8,
-      "offerDiscount": 18.5,
-      "closingDiscount": 18.65,
-      "closingYield": 19.27,
-      "changeBps": 31,
+      "bidDiscount": 18.72,
+      "offerDiscount": 18.42,
+      "closingDiscount": 18.57,
+      "closingYield": 19.18,
+      "changeBps": -9,
       "outstandingBn": 382.04,
       "tradedVolumeBn": null,
-      "tradedRatePct": 18.65,
+      "tradedRatePct": 18.57,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-03-04",
@@ -1149,13 +1149,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 18.25,
       "offerDiscount": 17.95,
       "closingDiscount": 18.1,
-      "closingYield": 18.7,
-      "changeBps": -5,
+      "closingYield": 18.69,
+      "changeBps": -1,
       "outstandingBn": 924.88,
       "tradedVolumeBn": null,
       "tradedRatePct": 18.1,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-03-09",
@@ -1163,16 +1163,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-03-09",
       "daysToMaturity": 69,
-      "bidDiscount": 18.76,
-      "offerDiscount": 18.36,
-      "closingDiscount": 18.56,
-      "closingYield": 19.23,
+      "bidDiscount": 18.68,
+      "offerDiscount": 18.28,
+      "closingDiscount": 18.48,
+      "closingYield": 19.15,
       "changeBps": null,
       "outstandingBn": 1102.55,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-03-11",
@@ -1189,7 +1189,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-03-16",
@@ -1197,16 +1197,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-03-16",
       "daysToMaturity": 76,
-      "bidDiscount": 18.66,
-      "offerDiscount": 18.26,
-      "closingDiscount": 18.46,
-      "closingYield": 19.2,
+      "bidDiscount": 18.58,
+      "offerDiscount": 18.18,
+      "closingDiscount": 18.38,
+      "closingYield": 19.11,
       "changeBps": null,
       "outstandingBn": 2560.68,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-03-18",
@@ -1223,7 +1223,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-03-23",
@@ -1231,16 +1231,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-03-23",
       "daysToMaturity": 83,
-      "bidDiscount": 18.57,
-      "offerDiscount": 18.17,
-      "closingDiscount": 18.37,
-      "closingYield": 19.17,
+      "bidDiscount": 18.49,
+      "offerDiscount": 18.09,
+      "closingDiscount": 18.29,
+      "closingYield": 19.08,
       "changeBps": null,
       "outstandingBn": 1315,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-03-25",
@@ -1257,7 +1257,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-03-30",
@@ -1265,16 +1265,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-03-30",
       "daysToMaturity": 90,
-      "bidDiscount": 18.47,
-      "offerDiscount": 18.07,
-      "closingDiscount": 18.27,
-      "closingYield": 19.13,
+      "bidDiscount": 18.39,
+      "offerDiscount": 17.99,
+      "closingDiscount": 18.19,
+      "closingYield": 19.04,
       "changeBps": null,
       "outstandingBn": 1225.46,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-04-06",
@@ -1282,16 +1282,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-04-06",
       "daysToMaturity": 97,
-      "bidDiscount": 18.33,
-      "offerDiscount": 18.03,
-      "closingDiscount": 18.18,
-      "closingYield": 19.11,
-      "changeBps": -5,
+      "bidDiscount": 18.25,
+      "offerDiscount": 17.95,
+      "closingDiscount": 18.1,
+      "closingYield": 19.01,
+      "changeBps": -10,
       "outstandingBn": null,
       "tradedVolumeBn": null,
-      "tradedRatePct": 18.18,
+      "tradedRatePct": 18.1,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-04-08",
@@ -1302,13 +1302,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 17.58,
       "offerDiscount": 17.28,
       "closingDiscount": 17.43,
-      "closingYield": 18.31,
-      "changeBps": -4,
+      "closingYield": 18.3,
+      "changeBps": -1,
       "outstandingBn": 594.42,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.43,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-04-13",
@@ -1316,16 +1316,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-04-13",
       "daysToMaturity": 104,
-      "bidDiscount": 18.33,
-      "offerDiscount": 17.93,
-      "closingDiscount": 18.13,
-      "closingYield": 19.12,
+      "bidDiscount": 18.25,
+      "offerDiscount": 17.85,
+      "closingDiscount": 18.05,
+      "closingYield": 19.03,
       "changeBps": null,
       "outstandingBn": 280.76,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-04-15",
@@ -1342,7 +1342,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-04-20",
@@ -1350,16 +1350,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-04-20",
       "daysToMaturity": 111,
-      "bidDiscount": 18.27,
-      "offerDiscount": 17.87,
-      "closingDiscount": 18.07,
-      "closingYield": 19.12,
+      "bidDiscount": 18.21,
+      "offerDiscount": 17.81,
+      "closingDiscount": 18.01,
+      "closingYield": 19.05,
       "changeBps": null,
       "outstandingBn": 1773.28,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-04-22",
@@ -1376,7 +1376,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-special-omo-2027-04-26",
@@ -1384,17 +1384,17 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-04-26",
       "daysToMaturity": 117,
-      "bidDiscount": 18.22,
-      "offerDiscount": 17.82,
-      "closingDiscount": 18.02,
-      "closingYield": 19.12,
+      "bidDiscount": 18.16,
+      "offerDiscount": 17.76,
+      "closingDiscount": 17.96,
+      "closingYield": 19.06,
       "changeBps": null,
       "outstandingBn": null,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
       "isSpecialOmo": true,
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-04-29",
@@ -1411,7 +1411,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-05-04",
@@ -1419,16 +1419,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-05-04",
       "daysToMaturity": 125,
-      "bidDiscount": 18.16,
-      "offerDiscount": 17.76,
-      "closingDiscount": 17.96,
-      "closingYield": 19.14,
+      "bidDiscount": 18.11,
+      "offerDiscount": 17.71,
+      "closingDiscount": 17.91,
+      "closingYield": 19.08,
       "changeBps": null,
       "outstandingBn": 743.96,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-05-06",
@@ -1439,13 +1439,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 17.65,
       "offerDiscount": 17.35,
       "closingDiscount": 17.5,
-      "closingYield": 18.64,
-      "changeBps": 37,
+      "closingYield": 18.63,
+      "changeBps": -1,
       "outstandingBn": 625.66,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.5,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-05-13",
@@ -1462,7 +1462,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-05-18",
@@ -1470,16 +1470,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-05-18",
       "daysToMaturity": 139,
-      "bidDiscount": 18.05,
-      "offerDiscount": 17.65,
-      "closingDiscount": 17.85,
-      "closingYield": 19.15,
+      "bidDiscount": 18.02,
+      "offerDiscount": 17.62,
+      "closingDiscount": 17.82,
+      "closingYield": 19.12,
       "changeBps": null,
       "outstandingBn": 555.57,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-05-20",
@@ -1496,7 +1496,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-05-25",
@@ -1504,16 +1504,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-05-25",
       "daysToMaturity": 146,
-      "bidDiscount": 18,
-      "offerDiscount": 17.6,
-      "closingDiscount": 17.8,
-      "closingYield": 19.16,
+      "bidDiscount": 17.97,
+      "offerDiscount": 17.57,
+      "closingDiscount": 17.77,
+      "closingYield": 19.13,
       "changeBps": null,
       "outstandingBn": 1039.58,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-05-26",
@@ -1521,16 +1521,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "OMO",
       "maturityDate": "2027-05-26",
       "daysToMaturity": 147,
-      "bidDiscount": 17.99,
-      "offerDiscount": 17.59,
-      "closingDiscount": 17.79,
-      "closingYield": 19.16,
+      "bidDiscount": 17.96,
+      "offerDiscount": 17.56,
+      "closingDiscount": 17.76,
+      "closingYield": 19.13,
       "changeBps": null,
       "outstandingBn": 586,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-05-27",
@@ -1547,7 +1547,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-06-03",
@@ -1558,13 +1558,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 17.71,
       "offerDiscount": 17.41,
       "closingDiscount": 17.56,
-      "closingYield": 18.98,
-      "changeBps": -5,
+      "closingYield": 18.97,
+      "changeBps": -1,
       "outstandingBn": 1274.02,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.56,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-06-10",
@@ -1581,7 +1581,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-06-17",
@@ -1598,7 +1598,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-06-22",
@@ -1609,13 +1609,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 17.73,
       "offerDiscount": 17.43,
       "closingDiscount": 17.58,
-      "closingYield": 19.2,
-      "changeBps": -5,
+      "closingYield": 19.19,
+      "changeBps": -1,
       "outstandingBn": 2996.36,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.58,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-06-24",
@@ -1632,7 +1632,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-07-08",
@@ -1643,13 +1643,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 17.68,
       "offerDiscount": 17.38,
       "closingDiscount": 17.53,
-      "closingYield": 19.3,
-      "changeBps": -5,
+      "closingYield": 19.29,
+      "changeBps": -1,
       "outstandingBn": 935.32,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.53,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-07-15",
@@ -1666,7 +1666,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-07-20",
@@ -1683,7 +1683,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-07-29",
@@ -1700,7 +1700,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-08-03",
@@ -1717,7 +1717,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-08-12",
@@ -1728,13 +1728,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 17.65,
       "offerDiscount": 17.35,
       "closingDiscount": 17.5,
-      "closingYield": 19.63,
-      "changeBps": -5,
+      "closingYield": 19.62,
+      "changeBps": -1,
       "outstandingBn": 1260,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.5,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-08-26",
@@ -1751,7 +1751,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-09-02",
@@ -1768,7 +1768,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-09-07",
@@ -1785,7 +1785,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-09-09",
@@ -1796,13 +1796,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 17.05,
       "offerDiscount": 16.75,
       "closingDiscount": 16.9,
-      "closingYield": 19.15,
-      "changeBps": -5,
+      "closingYield": 19.14,
+      "changeBps": -1,
       "outstandingBn": 961.28,
       "tradedVolumeBn": null,
       "tradedRatePct": 16.9,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-09-23",
@@ -1819,7 +1819,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-10-05",
@@ -1836,7 +1836,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-10-07",
@@ -1844,16 +1844,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "NTB",
       "maturityDate": "2027-10-07",
       "daysToMaturity": 281,
-      "bidDiscount": 17.3,
-      "offerDiscount": 17,
-      "closingDiscount": 17.15,
-      "closingYield": 19.77,
-      "changeBps": -5,
+      "bidDiscount": 17.28,
+      "offerDiscount": 16.98,
+      "closingDiscount": 17.13,
+      "closingYield": 19.74,
+      "changeBps": -3,
       "outstandingBn": 885,
       "tradedVolumeBn": null,
-      "tradedRatePct": 17.15,
+      "tradedRatePct": 17.13,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-10-14",
@@ -1861,16 +1861,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "type": "NTB",
       "maturityDate": "2027-10-14",
       "daysToMaturity": 288,
-      "bidDiscount": 17.22,
-      "offerDiscount": 16.82,
-      "closingDiscount": 17.02,
-      "closingYield": 19.66,
+      "bidDiscount": 17.21,
+      "offerDiscount": 16.81,
+      "closingDiscount": 17.01,
+      "closingYield": 19.65,
       "changeBps": null,
       "outstandingBn": 220,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-10-19",
@@ -1887,7 +1887,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-10-28",
@@ -1904,7 +1904,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-11-04",
@@ -1915,13 +1915,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 16.78,
       "offerDiscount": 16.48,
       "closingDiscount": 16.63,
-      "closingYield": 19.36,
-      "changeBps": -6,
+      "closingYield": 19.35,
+      "changeBps": -1,
       "outstandingBn": 461.84,
       "tradedVolumeBn": null,
       "tradedRatePct": 16.63,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-11-11",
@@ -1938,7 +1938,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-11-16",
@@ -1955,7 +1955,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-11-25",
@@ -1972,7 +1972,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-omo-2027-11-30",
@@ -1989,7 +1989,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-12-02",
@@ -2000,13 +2000,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidDiscount": 17.3,
       "offerDiscount": 17,
       "closingDiscount": 17.15,
-      "closingYield": 20.39,
-      "changeBps": 14,
+      "closingYield": 20.38,
+      "changeBps": -1,
       "outstandingBn": 1321.77,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.15,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-12-09",
@@ -2023,7 +2023,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-12-16",
@@ -2040,7 +2040,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bill-ntb-2027-12-23",
@@ -2057,7 +2057,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     }
   ],
   "bonds": [
@@ -2077,7 +2077,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1398fgnfeb2028-2028-02-23",
@@ -2089,13 +2089,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidYield": 16.85,
       "offerYield": 16.65,
       "closingYield": 16.75,
-      "closingPrice": 97.14,
+      "closingPrice": 97.15,
       "changeBps": 0,
       "outstandingBn": 1510.17,
       "tradedVolumeBn": null,
       "tradedRatePct": 16.75,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-2100fgnmar2028-2028-03-20",
@@ -2107,13 +2107,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidYield": 17.45,
       "offerYield": 17.25,
       "closingYield": 17.35,
-      "closingPrice": 103.77,
+      "closingPrice": 103.76,
       "changeBps": 0,
       "outstandingBn": 837.36,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.35,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1930fgnapr2029-2029-04-17",
@@ -2125,13 +2125,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidYield": 17.2,
       "offerYield": 17,
       "closingYield": 17.1,
-      "closingPrice": 103.95,
+      "closingPrice": 103.94,
       "changeBps": 0,
       "outstandingBn": 1447.11,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.1,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1455fgnapr2029-2029-04-26",
@@ -2143,13 +2143,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidYield": 16.6,
       "offerYield": 16.4,
       "closingYield": 16.5,
-      "closingPrice": 96.29,
+      "closingPrice": 96.3,
       "changeBps": 0,
       "outstandingBn": 963.75,
       "tradedVolumeBn": null,
       "tradedRatePct": 16.5,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-17945fgnaug2030-2030-08-27",
@@ -2167,7 +2167,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1850fgnfeb2031-2031-02-21",
@@ -2179,13 +2179,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidYield": 17.29,
       "offerYield": 17.09,
       "closingYield": 17.19,
-      "closingPrice": 103.7,
-      "changeBps": -1,
+      "closingPrice": 103.69,
+      "changeBps": 0,
       "outstandingBn": 3128.93,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.19,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1250fgnapr2032-2032-04-27",
@@ -2203,7 +2203,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": 16.73,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1795fgnjun2032-2032-06-25",
@@ -2221,7 +2221,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1989fgnmay2033-2033-05-15",
@@ -2233,13 +2233,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidYield": 17.04,
       "offerYield": 16.84,
       "closingYield": 16.94,
-      "closingPrice": 111.17,
-      "changeBps": -9,
+      "closingPrice": 111.16,
+      "changeBps": 0,
       "outstandingBn": 4463.06,
       "tradedVolumeBn": null,
       "tradedRatePct": 16.94,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1470fgnjun2033-2033-06-21",
@@ -2248,16 +2248,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "couponRate": 14.7,
       "maturityDate": "2033-06-21",
       "yearsToMaturity": 6.48,
-      "bidYield": 17.12,
-      "offerYield": 16.82,
-      "closingYield": 16.97,
-      "closingPrice": 91.26,
+      "bidYield": 17.11,
+      "offerYield": 16.81,
+      "closingYield": 16.96,
+      "closingPrice": 91.3,
       "changeBps": null,
       "outstandingBn": 331.91,
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1900fgnfeb2034-2034-02-21",
@@ -2266,16 +2266,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "couponRate": 19,
       "maturityDate": "2034-02-21",
       "yearsToMaturity": 7.15,
-      "bidYield": 17.23,
-      "offerYield": 17.03,
-      "closingYield": 17.13,
-      "closingPrice": 107.46,
-      "changeBps": 0,
+      "bidYield": 17.19,
+      "offerYield": 16.99,
+      "closingYield": 17.09,
+      "closingPrice": 107.65,
+      "changeBps": -4,
       "outstandingBn": 2787.7,
       "tradedVolumeBn": null,
-      "tradedRatePct": 17.13,
+      "tradedRatePct": 17.09,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-121493fgnjul2034-2034-07-18",
@@ -2287,13 +2287,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidYield": 17,
       "offerYield": 16.8,
       "closingYield": 16.9,
-      "closingPrice": 80.13,
+      "closingPrice": 80.14,
       "changeBps": 0,
       "outstandingBn": 1075.92,
       "tradedVolumeBn": null,
       "tradedRatePct": 16.9,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-2260fgnjan2035-2035-01-29",
@@ -2311,7 +2311,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1250fgnmar2035-2035-03-27",
@@ -2323,13 +2323,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidYield": 16.84,
       "offerYield": 16.64,
       "closingYield": 16.74,
-      "closingPrice": 81.33,
+      "closingPrice": 81.34,
       "changeBps": 0,
       "outstandingBn": 970.25,
       "tradedVolumeBn": null,
       "tradedRatePct": 16.74,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1240fgnmar2036-2036-03-18",
@@ -2341,13 +2341,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidYield": 16.63,
       "offerYield": 16.43,
       "closingYield": 16.53,
-      "closingPrice": 80.75,
+      "closingPrice": 80.76,
       "changeBps": 0,
       "outstandingBn": 926.14,
       "tradedVolumeBn": null,
       "tradedRatePct": 16.53,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1679fgnsep2036-2036-09-16",
@@ -2365,7 +2365,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": null,
       "quoteSource": "Curve",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-162499fgnapr2037-2037-04-18",
@@ -2374,16 +2374,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "couponRate": 16.2499,
       "maturityDate": "2037-04-18",
       "yearsToMaturity": 10.3,
-      "bidYield": 16.83,
-      "offerYield": 16.63,
-      "closingYield": 16.73,
-      "closingPrice": 97.61,
-      "changeBps": 0,
+      "bidYield": 16.82,
+      "offerYield": 16.62,
+      "closingYield": 16.72,
+      "closingPrice": 97.66,
+      "changeBps": -1,
       "outstandingBn": 3385.95,
       "tradedVolumeBn": null,
-      "tradedRatePct": 16.73,
+      "tradedRatePct": 16.72,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1545fgnjun2038-2038-06-21",
@@ -2396,12 +2396,12 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "offerYield": 16.53,
       "closingYield": 16.63,
       "closingPrice": 94.03,
-      "changeBps": -13,
+      "changeBps": 0,
       "outstandingBn": 3480.02,
       "tradedVolumeBn": null,
       "tradedRatePct": 16.63,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1300fgnjan2042-2042-01-21",
@@ -2419,7 +2419,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": 15.17,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1480fgnapr2049-2049-04-26",
@@ -2437,7 +2437,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": 14.6,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1298fgnmar2050-2050-03-27",
@@ -2455,7 +2455,7 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "tradedVolumeBn": null,
       "tradedRatePct": 14.65,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1570fgnjun2053-2053-06-21",
@@ -2467,13 +2467,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidYield": 14.54,
       "offerYield": 14.34,
       "closingYield": 14.44,
-      "closingPrice": 108.48,
+      "closingPrice": 108.47,
       "changeBps": 0,
       "outstandingBn": 1770.16,
       "tradedVolumeBn": null,
       "tradedRatePct": 14.44,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1725lagosiib11aug2027-2027-08-11",
@@ -2482,16 +2482,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "couponRate": 17.25,
       "maturityDate": "2027-08-11",
       "yearsToMaturity": 0.61,
-      "bidYield": 20.08,
-      "offerYield": 19.68,
-      "closingYield": 19.88,
-      "closingPrice": 98.95,
-      "changeBps": 20,
+      "bidYield": 20.07,
+      "offerYield": 19.67,
+      "closingYield": 19.87,
+      "closingPrice": 98.96,
+      "changeBps": -1,
       "outstandingBn": null,
       "tradedVolumeBn": null,
-      "tradedRatePct": 19.88,
+      "tradedRatePct": 19.87,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1330ardovaplcia12nov2028-2028-11-12",
@@ -2500,16 +2500,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "couponRate": 13.3,
       "maturityDate": "2028-11-12",
       "yearsToMaturity": 1.87,
-      "bidYield": 20.85,
-      "offerYield": 20.45,
-      "closingYield": 20.65,
-      "closingPrice": 93.06,
-      "changeBps": 16,
+      "bidYield": 20.82,
+      "offerYield": 20.42,
+      "closingYield": 20.62,
+      "closingPrice": 93.11,
+      "changeBps": -3,
       "outstandingBn": null,
       "tradedVolumeBn": null,
-      "tradedRatePct": 20.65,
+      "tradedRatePct": 20.62,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1620unioniii27jun2029-2029-06-27",
@@ -2522,12 +2522,12 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "offerYield": 19.72,
       "closingYield": 19.92,
       "closingPrice": 92.95,
-      "changeBps": 1,
+      "changeBps": 0,
       "outstandingBn": null,
       "tradedVolumeBn": null,
       "tradedRatePct": 19.92,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1490nmrci29jul2030-2030-07-29",
@@ -2540,12 +2540,12 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "offerYield": 17.91,
       "closingYield": 18.11,
       "closingPrice": 94.86,
-      "changeBps": 2,
+      "changeBps": 0,
       "outstandingBn": null,
       "tradedVolumeBn": null,
       "tradedRatePct": 18.11,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1450mtnnib30sep2032-2032-09-30",
@@ -2558,12 +2558,12 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "offerYield": 17.61,
       "closingYield": 17.81,
       "closingPrice": 88.29,
-      "changeBps": -4,
+      "changeBps": 0,
       "outstandingBn": null,
       "tradedVolumeBn": null,
       "tradedRatePct": 17.81,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1380nmrcii15mar2033-2033-03-15",
@@ -2575,13 +2575,13 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "bidYield": 18.24,
       "offerYield": 17.84,
       "closingYield": 18.04,
-      "closingPrice": 89.3,
-      "changeBps": -1,
+      "closingPrice": 89.31,
+      "changeBps": 0,
       "outstandingBn": null,
       "tradedVolumeBn": null,
       "tradedRatePct": 18.04,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     },
     {
       "id": "sec-bond-1560nspspvgbgtd27feb2034-2034-02-27",
@@ -2590,16 +2590,16 @@ export const FALLBACK_SECONDARY_SNAPSHOT: SecondaryMarketApiResponse = {
       "couponRate": 15.6,
       "maturityDate": "2034-02-27",
       "yearsToMaturity": 7.16,
-      "bidYield": 18.8,
-      "offerYield": 18.4,
-      "closingYield": 18.6,
-      "closingPrice": 88.31,
-      "changeBps": -1,
+      "bidYield": 18.77,
+      "offerYield": 18.37,
+      "closingYield": 18.57,
+      "closingPrice": 88.41,
+      "changeBps": -3,
       "outstandingBn": null,
       "tradedVolumeBn": null,
-      "tradedRatePct": 18.6,
+      "tradedRatePct": 18.57,
       "quoteSource": "FMDQ",
-      "asOfDate": "2026-12-29"
+      "asOfDate": "2026-12-30"
     }
   ]
 };
