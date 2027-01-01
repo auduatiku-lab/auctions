@@ -5,18 +5,18 @@ import type { FxApiResponse } from '../types/auction.ts';
  * Automatically synced from CBN & Lagos market feeds and replaced live at runtime.
  */
 export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
-  "fetchedAt": "2026-12-31T15:52:42.248Z",
+  "fetchedAt": "2027-01-01T16:14:01.057Z",
   "liveCbnConnected": true,
   "liveParallelConnected": true,
   "liveIntradayConnected": true,
   "intraday": {
     "rate": 1385,
-    "dayLow": 1382.43,
+    "dayLow": 1385,
     "dayHigh": 1385,
-    "previousClose": 1383.87,
-    "changeNaira": 1.13,
-    "changePct": 0.08,
-    "updatedAt": "2026-12-31T14:54:33.000Z",
+    "previousClose": 1385,
+    "changeNaira": 0,
+    "changePct": 0,
+    "updatedAt": "2026-12-31T23:18:56.000Z",
     "sourceLabel": "Interbank Indicative Feed (Intraday)"
   },
   "official": {
@@ -30,20 +30,20 @@ export const FALLBACK_FX_SNAPSHOT: FxApiResponse = {
     "sourceLabel": "CBN Official Spot Close (NFEM)"
   },
   "parallel": {
-    "bid": 1492,
+    "bid": 1490,
     "offer": 1510,
-    "mid": 1501,
-    "spread": 18,
-    "asOfDate": "2026-12-31",
-    "changeNaira": 0,
-    "changePct": 0,
+    "mid": 1500,
+    "spread": 20,
+    "asOfDate": "2027-01-01",
+    "changeNaira": 4.49,
+    "changePct": 0.3,
     "sourceLabel": "Lagos Parallel Market (BDC / Street)"
   },
   "premium": {
-    "bidGapNaira": 111.49,
+    "bidGapNaira": 109.49,
     "offerGapNaira": 128.49,
-    "midGapNaira": 119.99,
-    "midGapPct": 8.69
+    "midGapNaira": 118.99,
+    "midGapPct": 8.62
   },
   "history": [
     {
