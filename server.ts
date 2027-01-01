@@ -10,6 +10,7 @@ import {
   applyDynamicBondTotalIssuance,
   FGN_BOND_TOTAL_ISSUANCE_BN,
 } from './src/data/bondIssuance.ts';
+import { FALLBACK_EUROBONDS_SNAPSHOT } from './src/data/fallbackEurobonds.ts';
 import { FALLBACK_FX_SNAPSHOT } from './src/data/fallbackFx.ts';
 import { FALLBACK_SECONDARY_SNAPSHOT } from './src/data/fallbackSnapshots.ts';
 import {
@@ -24,6 +25,9 @@ import type {
   BondCalendarTranche,
   BondQuarterCalendar,
   CalendarsApiResponse,
+  EurobondIssuerCategory,
+  EurobondMarketApiResponse,
+  EurobondQuote,
   FxApiResponse,
   FxHistoryRow,
   FxIntradayQuote,
@@ -4558,6 +4562,491 @@ async function getFxMarketData(forceRefresh = false): Promise<FxApiResponse> {
   }
 }
 
+// ============================================================================
+// Live Sub-Saharan Africa (SSA) Eurobond Secondary Market Streaming Feed
+// Primary universe: African Eurobonds OTC composite (api.africaneurobonds.com)
+// Real-time exchange ticks: Onvista European Exchange API (Stuttgart FXplus / Frankfurt / Baader)
+// ============================================================================
+const EUROBONDS_CACHE_TTL_MS = 45 * 1000; // 45 seconds for live intraday streaming
+const EUROBOND_SSA_COUNTRIES = new Map<string, string>([
+  ['NIGERIA', 'Nigeria'],
+  ['SOUTH AFRICA', 'South Africa'],
+  ['KENYA', 'Kenya'],
+  ['ANGOLA', 'Angola'],
+  ['IVORY COAST', 'Ivory Coast'],
+  ['GHANA', 'Ghana'],
+  ['SENEGAL', 'Senegal'],
+  ['BENIN', 'Benin'],
+  ['GABON', 'Gabon'],
+  ['CAMEROON', 'Cameroon'],
+  ['DR CONGO', 'DR Congo'],
+  ['REPUBLIC OF CONGO', 'Republic of Congo'],
+  ['ETHIOPIA', 'Ethiopia'],
+  ['MOZAMBIQUE', 'Mozambique'],
+  ['RWANDA', 'Rwanda'],
+  ['ZAMBIA', 'Zambia'],
+  ['SUPRANATIONAL', 'Supranational'],
+]);
+
+const EUROBOND_COUNTRY_RANK: Record<string, number> = {
+  Nigeria: 0,
+  'South Africa': 1,
+  Kenya: 2,
+  Angola: 3,
+  'Ivory Coast': 4,
+  Ghana: 5,
+  Senegal: 6,
+  Benin: 7,
+  Gabon: 8,
+  Cameroon: 9,
+  Rwanda: 10,
+  Zambia: 11,
+  Ethiopia: 12,
+  Mozambique: 13,
+  'DR Congo': 14,
+  'Republic of Congo': 15,
+  Supranational: 16,
+};
+
+const onvistaIdByIsin = new Map<string, string | null>(
+  FALLBACK_EUROBONDS_SNAPSHOT.bonds.map((b) => [b.isin, b.onvistaId])
+);
+
+const onvistaLastSnapByIsin = new Map<
+  string,
+  {
+    fetchedAtMs: number;
+    last: number | null;
+    bid: number | null;
+    ask: number | null;
+    previousLast: number | null;
+    performance: number | null;
+    datetimeLast: string | null;
+    exchangeName: string | null;
+    ytm: number | null;
+    spreadBps: number | null;
+    spreadBenchmark: string | null;
+  }
+>();
+
+// Seed initial spread/exchange metadata from verified snapshot
+for (const b of FALLBACK_EUROBONDS_SNAPSHOT.bonds) {
+  if (b.onvistaId) {
+    onvistaLastSnapByIsin.set(b.isin, {
+      fetchedAtMs: 0,
+      last: b.lastPrice,
+      bid: null,
+      ask: null,
+      previousLast: b.prevClose,
+      performance: b.changePrice,
+      datetimeLast: b.priceTime,
+      exchangeName: b.exchangeName,
+      ytm: b.midYield,
+      spreadBps: b.spreadBps,
+      spreadBenchmark: b.spreadBenchmark,
+    });
+  }
+}
+
+let eurobondsCache: { expiresAt: number; payload: EurobondMarketApiResponse } | null = null;
+let eurobondsInFlight: Promise<EurobondMarketApiResponse> | null = null;
+let onvistaBatchCursor = 0;
+
+function roundEurobondNumber(value: unknown, decimals = 2): number | null {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return null;
+  const factor = 10 ** decimals;
+  return Math.round(num * factor) / factor;
+}
+
+function mapEurobondIssuerCategory(raw?: string): EurobondIssuerCategory {
+  switch (String(raw ?? '').toLowerCase()) {
+    case 'sovereign':
+      return 'Sovereign';
+    case 'corporate':
+      return 'Corporate';
+    case 'bank':
+      return 'Bank';
+    case 'quasi_sovereign':
+      return 'Quasi-Sovereign';
+    case 'supranational':
+      return 'Supranational';
+    case 'domestic':
+      return 'Domestic USD';
+    default:
+      return 'Sovereign';
+  }
+}
+
+async function resolveOnvistaBondId(isin: string): Promise<string | null> {
+  if (onvistaIdByIsin.has(isin)) {
+    return onvistaIdByIsin.get(isin) ?? null;
+  }
+  try {
+    const res = await fetchWithTimeout(
+      `https://api.onvista.de/api/v1/instruments/query?searchValue=${encodeURIComponent(isin)}`,
+      5000
+    );
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      list?: Array<{ entityType?: string; entityValue?: string }>;
+    };
+    const match = (json.list ?? []).find((x) => x.entityType === 'BOND') ?? json.list?.[0];
+    const id = match?.entityValue ? String(match.entityValue) : null;
+    onvistaIdByIsin.set(isin, id);
+    return id;
+  } catch {
+    return null;
+  }
+}
+
+async function refreshOnvistaExchangeBatch(
+  isinsWithIds: Array<{ isin: string; onvistaId: string }>,
+  batchSize = 18
+): Promise<void> {
+  if (isinsWithIds.length === 0) return;
+
+  // Always refresh Nigeria sovereigns + a rotating slice of other SSA benchmarks so streaming stays responsive
+  const priorityIsins = new Set(
+    FALLBACK_EUROBONDS_SNAPSHOT.bonds
+      .filter((b) => b.country === 'Nigeria' && b.issuerType === 'Sovereign' && b.onvistaId)
+      .slice(0, 8)
+      .map((b) => b.isin)
+  );
+
+  const selected: Array<{ isin: string; onvistaId: string }> = [];
+  const seen = new Set<string>();
+
+  for (const item of isinsWithIds) {
+    if (priorityIsins.has(item.isin) && !seen.has(item.isin)) {
+      selected.push(item);
+      seen.add(item.isin);
+    }
+  }
+
+  for (let i = 0; i < isinsWithIds.length && selected.length < batchSize; i += 1) {
+    const idx = (onvistaBatchCursor + i) % isinsWithIds.length;
+    const item = isinsWithIds[idx];
+    if (!seen.has(item.isin)) {
+      selected.push(item);
+      seen.add(item.isin);
+    }
+  }
+  onvistaBatchCursor = (onvistaBatchCursor + Math.max(1, batchSize - priorityIsins.size)) % isinsWithIds.length;
+
+  const nowMs = Date.now();
+  await Promise.allSettled(
+    selected.map(async ({ isin, onvistaId }) => {
+      const existing = onvistaLastSnapByIsin.get(isin);
+      if (existing && nowMs - existing.fetchedAtMs < 15_000) return;
+
+      const res = await fetchWithTimeout(
+        `https://api.onvista.de/api/v1/bonds/${encodeURIComponent(onvistaId)}/snapshot`,
+        6000
+      );
+      if (!res.ok) return;
+      const snap = (await res.json()) as {
+        quote?: {
+          bid?: number;
+          ask?: number;
+          last?: number;
+          previousLast?: number;
+          performance?: number;
+          datetimeLast?: string;
+          market?: { name?: string };
+        };
+        quoteList?: {
+          list?: Array<{
+            bid?: number;
+            ask?: number;
+            last?: number;
+            previousLast?: number;
+            performance?: number;
+            datetimeLast?: string;
+            market?: { name?: string };
+          }>;
+        };
+        bondsFigures?: {
+          yieldToMaturity?: number;
+          spread?: number;
+          nameSpreadBenchmark?: string;
+        };
+      };
+
+      const candidates = [snap.quote, ...(snap.quoteList?.list ?? [])].filter(
+        (q): q is NonNullable<typeof snap.quote> =>
+          Boolean(q && typeof q.last === 'number' && Number.isFinite(q.last) && q.last > 5 && q.last < 250)
+      );
+      candidates.sort((a, b) => {
+        const tA = a.datetimeLast ? Date.parse(a.datetimeLast) : 0;
+        const tB = b.datetimeLast ? Date.parse(b.datetimeLast) : 0;
+        return tB - tA;
+      });
+      const best = candidates[0];
+      const figs = snap.bondsFigures;
+
+      onvistaLastSnapByIsin.set(isin, {
+        fetchedAtMs: nowMs,
+        last: best ? roundEurobondNumber(best.last, 2) : existing?.last ?? null,
+        bid: best && typeof best.bid === 'number' ? roundEurobondNumber(best.bid, 2) : null,
+        ask: best && typeof best.ask === 'number' ? roundEurobondNumber(best.ask, 2) : null,
+        previousLast:
+          best && typeof best.previousLast === 'number'
+            ? roundEurobondNumber(best.previousLast, 2)
+            : existing?.previousLast ?? null,
+        performance:
+          best && typeof best.performance === 'number'
+            ? roundEurobondNumber(best.performance, 2)
+            : existing?.performance ?? null,
+        datetimeLast: best?.datetimeLast ?? existing?.datetimeLast ?? null,
+        exchangeName: best?.market?.name ?? existing?.exchangeName ?? null,
+        ytm:
+          typeof figs?.yieldToMaturity === 'number' &&
+          Number.isFinite(figs.yieldToMaturity) &&
+          figs.yieldToMaturity > 0 &&
+          figs.yieldToMaturity < 80
+            ? roundEurobondNumber(figs.yieldToMaturity, 2)
+            : existing?.ytm ?? null,
+        spreadBps:
+          typeof figs?.spread === 'number' && Number.isFinite(figs.spread)
+            ? Math.round(figs.spread * 100)
+            : existing?.spreadBps ?? null,
+        spreadBenchmark: figs?.nameSpreadBenchmark ?? existing?.spreadBenchmark ?? null,
+      });
+    })
+  );
+}
+
+interface RawAfricanEurobondRow {
+  isin?: string;
+  name?: string;
+  ticker?: string;
+  country?: string;
+  issuer?: string;
+  issuer_type?: string;
+  currency?: string;
+  coupon_rate?: number;
+  maturity_date?: string;
+  wal_years?: number | null;
+  amount_outstanding?: number | null;
+  current_outstanding?: number | null;
+  bid_price?: number | null;
+  ask_price?: number | null;
+  bid_yield?: number | null;
+  ask_yield?: number | null;
+  daily_change?: number | null;
+  prev_close?: number | null;
+  price_date?: string | null;
+  base_date?: string | null;
+  price_time?: string | null;
+  rejected?: boolean;
+  distressed?: boolean;
+}
+
+async function getEurobondMarketData(forceRefresh = false): Promise<EurobondMarketApiResponse> {
+  if (!forceRefresh && eurobondsCache && Date.now() < eurobondsCache.expiresAt) {
+    return eurobondsCache.payload;
+  }
+  if (!forceRefresh && eurobondsInFlight) {
+    return eurobondsInFlight;
+  }
+
+  const run = (async (): Promise<EurobondMarketApiResponse> => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    let rawBonds: RawAfricanEurobondRow[] = [];
+    let liveConnected = false;
+
+    try {
+      const res = await fetchWithTimeout('https://api.africaneurobonds.com/bonds', 12000);
+      if (res.ok) {
+        const json = (await res.json()) as { bonds?: RawAfricanEurobondRow[] };
+        if (Array.isArray(json.bonds) && json.bonds.length > 0) {
+          rawBonds = json.bonds.filter(
+            (b) =>
+              Boolean(b.isin) &&
+              EUROBOND_SSA_COUNTRIES.has(String(b.country ?? '').toUpperCase()) &&
+              !b.rejected &&
+              b.bid_price != null &&
+              b.ask_price != null
+          );
+          liveConnected = rawBonds.length > 0;
+        }
+      }
+    } catch (err) {
+      console.warn('Live SSA Eurobond primary feed error, using verified snapshot:', err);
+    }
+
+    if (!liveConnected) {
+      // Refresh live Onvista exchange ticks on top of verified snapshot
+      const withIds = FALLBACK_EUROBONDS_SNAPSHOT.bonds
+        .filter((b): b is EurobondQuote & { onvistaId: string } => Boolean(b.onvistaId))
+        .map((b) => ({ isin: b.isin, onvistaId: b.onvistaId }));
+      await refreshOnvistaExchangeBatch(withIds, 20);
+      const refreshedFallback: EurobondMarketApiResponse = {
+        ...FALLBACK_EUROBONDS_SNAPSHOT,
+        fetchedAt: new Date().toISOString(),
+        liveConnected: onvistaLastSnapByIsin.size > 0,
+      };
+      eurobondsCache = { expiresAt: Date.now() + EUROBONDS_CACHE_TTL_MS, payload: refreshedFallback };
+      return refreshedFallback;
+    }
+
+    // Resolve Onvista IDs for any newly discovered SSA ISINs (bounded to 8 per cycle)
+    const unknownIsins = rawBonds
+      .map((b) => String(b.isin))
+      .filter((isin) => !onvistaIdByIsin.has(isin))
+      .slice(0, 8);
+    if (unknownIsins.length > 0) {
+      await Promise.allSettled(unknownIsins.map((isin) => resolveOnvistaBondId(isin)));
+    }
+
+    const withIds: Array<{ isin: string; onvistaId: string }> = [];
+    for (const b of rawBonds) {
+      const isin = String(b.isin);
+      const oid = onvistaIdByIsin.get(isin);
+      if (oid) withIds.push({ isin, onvistaId: oid });
+    }
+    await refreshOnvistaExchangeBatch(withIds, 18);
+
+    let maxDate = FALLBACK_EUROBONDS_SNAPSHOT.asOfDate;
+    const bonds: EurobondQuote[] = rawBonds.map((b) => {
+      const isin = String(b.isin);
+      const country =
+        EUROBOND_SSA_COUNTRIES.get(String(b.country ?? '').toUpperCase()) ?? String(b.country ?? '');
+      const onvistaId = onvistaIdByIsin.get(isin) ?? null;
+      const exSnap = onvistaLastSnapByIsin.get(isin) ?? null;
+
+      const otcBid = roundEurobondNumber(b.bid_price, 2) ?? 0;
+      const otcAsk = roundEurobondNumber(b.ask_price, 2) ?? otcBid;
+      const otcMid = roundEurobondNumber((otcBid + otcAsk) / 2, 2) ?? otcBid;
+      const otcBidYield = b.bid_yield != null ? roundEurobondNumber(Number(b.bid_yield) * 100, 2) : null;
+      const otcAskYield = b.ask_yield != null ? roundEurobondNumber(Number(b.ask_yield) * 100, 2) : null;
+      const otcMidYield =
+        otcBidYield !== null && otcAskYield !== null
+          ? roundEurobondNumber((otcBidYield + otcAskYield) / 2, 2)
+          : exSnap?.ytm ?? null;
+
+      const otcDate = b.price_date || b.base_date || todayIso;
+      const otcTime = b.price_time || `${otcDate}T19:00:00.000Z`;
+      const exTimeMs = exSnap?.datetimeLast ? Date.parse(exSnap.datetimeLast) : 0;
+      const otcTimeMs = Date.parse(otcTime);
+      const exchangeIsFresher =
+        Boolean(exSnap?.last) && Number.isFinite(exTimeMs) && exTimeMs > otcTimeMs;
+
+      let bidPrice = otcBid;
+      let askPrice = otcAsk;
+      let midPrice = otcMid;
+      let lastPrice = exSnap?.last ?? otcMid;
+      let bidYield = otcBidYield;
+      let askYield = otcAskYield;
+      let midYield = otcMidYield;
+      let changePrice = roundEurobondNumber(b.daily_change, 2);
+      let prevClose = roundEurobondNumber(b.prev_close, 2);
+      let priceDate = otcDate;
+      let priceTime = otcTime;
+
+      if (exchangeIsFresher && exSnap && exSnap.last !== null) {
+        const halfSpread = Math.max(0.15, Math.min(0.6, (otcAsk - otcBid) / 2 || 0.25));
+        bidPrice = exSnap.bid ?? roundEurobondNumber(exSnap.last - halfSpread, 2) ?? otcBid;
+        askPrice = exSnap.ask ?? roundEurobondNumber(exSnap.last + halfSpread, 2) ?? otcAsk;
+        midPrice = roundEurobondNumber((bidPrice + askPrice) / 2, 2) ?? exSnap.last;
+        lastPrice = exSnap.last;
+        if (exSnap.ytm !== null) {
+          const halfY =
+            otcBidYield !== null && otcAskYield !== null
+              ? Math.max(0.05, Math.min(0.35, Math.abs(otcBidYield - otcAskYield) / 2))
+              : 0.08;
+          midYield = exSnap.ytm;
+          bidYield = roundEurobondNumber(exSnap.ytm + halfY, 2);
+          askYield = roundEurobondNumber(Math.max(0, exSnap.ytm - halfY), 2);
+        }
+        changePrice = exSnap.performance ?? changePrice;
+        prevClose = exSnap.previousLast ?? prevClose;
+        if (exSnap.datetimeLast) {
+          priceDate = exSnap.datetimeLast.slice(0, 10);
+          priceTime = exSnap.datetimeLast;
+        }
+      }
+
+      if (priceDate > maxDate) maxDate = priceDate;
+
+      const matIso = b.maturity_date || '2099-12-31';
+      const matMs = Date.parse(`${matIso}T00:00:00Z`);
+      const nowDayMs = Date.parse(`${todayIso}T00:00:00Z`);
+      const yearsToMaturity =
+        Number.isFinite(matMs) && Number.isFinite(nowDayMs)
+          ? Math.max(0, roundEurobondNumber((matMs - nowDayMs) / (365.25 * 86_400_000), 2) ?? 0)
+          : 0;
+
+      const rawOut = b.current_outstanding ?? b.amount_outstanding ?? null;
+
+      return {
+        id: isin,
+        isin,
+        onvistaId,
+        name: String(b.name || b.ticker || isin).replace(/\s+(USD|EUR)$/, ''),
+        country,
+        issuer: b.issuer || country,
+        issuerType: mapEurobondIssuerCategory(b.issuer_type),
+        currency: b.currency === 'EUR' ? 'EUR' : 'USD',
+        couponRate: roundEurobondNumber(Number(b.coupon_rate ?? 0) * 100, 3) ?? 0,
+        maturityDate: matIso,
+        yearsToMaturity,
+        walYears: b.wal_years != null ? roundEurobondNumber(b.wal_years, 2) : null,
+        amountOutstandingMn: rawOut != null ? roundEurobondNumber(Number(rawOut) / 1e6, 1) : null,
+        bidPrice,
+        askPrice,
+        midPrice,
+        lastPrice,
+        bidYield,
+        askYield,
+        midYield,
+        spreadBps: exSnap?.spreadBps ?? null,
+        spreadBenchmark: exSnap?.spreadBenchmark ?? null,
+        changePrice,
+        prevClose,
+        priceDate,
+        priceTime,
+        exchangeName: exSnap?.exchangeName ?? (onvistaId ? 'Frankfurt / Stuttgart' : 'OTC Composite'),
+        quoteSource: onvistaId && exSnap?.last != null ? 'Live Exchange' : 'OTC Composite',
+        distressed: Boolean(b.distressed),
+      };
+    });
+
+    bonds.sort((a, b) => {
+      const rA = EUROBOND_COUNTRY_RANK[a.country] ?? 99;
+      const rB = EUROBOND_COUNTRY_RANK[b.country] ?? 99;
+      if (rA !== rB) return rA - rB;
+      const sovA = a.issuerType === 'Sovereign' ? 0 : 1;
+      const sovB = b.issuerType === 'Sovereign' ? 0 : 1;
+      if (sovA !== sovB) return sovA - sovB;
+      return a.maturityDate.localeCompare(b.maturityDate);
+    });
+
+    const payload: EurobondMarketApiResponse = {
+      fetchedAt: new Date().toISOString(),
+      asOfDate: maxDate,
+      liveConnected,
+      streamingVenueCount: bonds.filter((b) => Boolean(b.onvistaId)).length,
+      bonds,
+    };
+
+    eurobondsCache = { expiresAt: Date.now() + EUROBONDS_CACHE_TTL_MS, payload };
+    return payload;
+  })();
+
+  if (!forceRefresh) {
+    eurobondsInFlight = run;
+  }
+  try {
+    return await run;
+  } finally {
+    if (eurobondsInFlight === run) {
+      eurobondsInFlight = null;
+    }
+  }
+}
+
 async function startServer() {
   const app = express();
 
@@ -4650,6 +5139,54 @@ async function startServer() {
     }
   });
 
+  app.get('/api/eurobonds', async (req, res) => {
+    try {
+      const forceRefresh = req.query.refresh === 'true';
+      const payload = await getEurobondMarketData(forceRefresh);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(payload);
+    } catch (error) {
+      console.error('Error serving /api/eurobonds:', error);
+      res.status(500).json({ error: 'Failed to load SSA Eurobond secondary market quotes' });
+    }
+  });
+
+  app.get('/api/eurobonds/stream', async (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+
+    let closed = false;
+    const pushSnapshot = async (forceRefresh: boolean) => {
+      if (closed) return;
+      try {
+        const payload = await getEurobondMarketData(forceRefresh);
+        if (!closed) {
+          res.write(`event: quotes\ndata: ${JSON.stringify(payload)}\n\n`);
+        }
+      } catch {
+        // Skip failed tick and retry on next interval
+      }
+    };
+
+    void pushSnapshot(false);
+    const tickTimer = setInterval(() => {
+      void pushSnapshot(true);
+    }, 25_000);
+    const pingTimer = setInterval(() => {
+      if (!closed) res.write(': keepalive\n\n');
+    }, 15_000);
+
+    req.on('close', () => {
+      closed = true;
+      clearInterval(tickTimer);
+      clearInterval(pingTimer);
+      res.end();
+    });
+  });
+
   const distDir = path.resolve(__dirname, 'dist');
   const serveBuiltDist =
     process.env.NODE_ENV === 'production' ||
@@ -4672,8 +5209,9 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`NairaAuctions server listening on http://0.0.0.0:${PORT}`);
-    // Warm up FX independently right on boot (~800ms) and primary/secondary caches in parallel
+    // Warm up FX and SSA Eurobonds independently right on boot
     void getFxMarketData(false).catch(() => undefined);
+    void getEurobondMarketData(false).catch(() => undefined);
     void getLiveAuctions(false)
       .then(() =>
         Promise.allSettled([

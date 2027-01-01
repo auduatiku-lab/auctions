@@ -9,6 +9,7 @@ export type ActiveTab =
   | 'MATURITIES'
   | 'BILLS_SECONDARY'
   | 'BONDS_SECONDARY'
+  | 'EUROBONDS_SECONDARY'
   | 'FX';
 
 export type PeriodFilter = 'ALL' | 'Q4_2026' | 'Q3_2026' | 'H1_2026' | '2025' | '2024';
@@ -331,3 +332,52 @@ export interface FxApiResponse {
   };
   history: FxHistoryRow[];
 }
+
+export type EurobondIssuerCategory =
+  | 'Sovereign'
+  | 'Corporate'
+  | 'Bank'
+  | 'Quasi-Sovereign'
+  | 'Supranational'
+  | 'Domestic USD';
+
+export interface EurobondQuote {
+  id: string;
+  isin: string;
+  onvistaId: string | null;
+  name: string;
+  country: string;
+  issuer: string;
+  issuerType: EurobondIssuerCategory;
+  currency: 'USD' | 'EUR';
+  couponRate: number;
+  maturityDate: string;
+  yearsToMaturity: number;
+  walYears: number | null;
+  amountOutstandingMn: number | null;
+  bidPrice: number;
+  askPrice: number;
+  midPrice: number;
+  lastPrice: number | null;
+  bidYield: number | null;
+  askYield: number | null;
+  midYield: number | null;
+  spreadBps: number | null;
+  spreadBenchmark: string | null;
+  changePrice: number | null;
+  prevClose: number | null;
+  priceDate: string;
+  priceTime: string;
+  exchangeName: string;
+  quoteSource: 'Live Exchange' | 'OTC Composite';
+  distressed: boolean;
+}
+
+export interface EurobondMarketApiResponse {
+  fetchedAt: string;
+  asOfDate: string;
+  liveConnected: boolean;
+  streamingVenueCount: number;
+  bonds: EurobondQuote[];
+}
+

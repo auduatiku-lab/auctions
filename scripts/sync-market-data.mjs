@@ -91,13 +91,15 @@ async function runSync() {
     }
 
     console.log(`Fetching live market datasets from ${baseUrl}...`);
-    const [auctionsRes, calendarsRes, secondaryRes, fxRes, specialOmoRes] = await Promise.all([
-      fetchJson(`${baseUrl}/api/auctions?refresh=true`),
-      fetchJson(`${baseUrl}/api/calendars?refresh=true`),
-      fetchJson(`${baseUrl}/api/secondary-market?refresh=true`),
-      fetchJson(`${baseUrl}/api/fx?refresh=true`),
-      fetchJson(`${baseUrl}/api/special-omo?refresh=true`),
-    ]);
+    const [auctionsRes, calendarsRes, secondaryRes, fxRes, specialOmoRes, eurobondsRes] =
+      await Promise.all([
+        fetchJson(`${baseUrl}/api/auctions?refresh=true`),
+        fetchJson(`${baseUrl}/api/calendars?refresh=true`),
+        fetchJson(`${baseUrl}/api/secondary-market?refresh=true`),
+        fetchJson(`${baseUrl}/api/fx?refresh=true`),
+        fetchJson(`${baseUrl}/api/special-omo?refresh=true`),
+        fetchJson(`${baseUrl}/api/eurobonds?refresh=true`),
+      ]);
 
     const updatedFiles = [];
 
@@ -279,6 +281,37 @@ async function runSync() {
             `src/data/specialOmoBills.ts (${specialOmoRes.bills.length} Special OMO lines)`
           );
         }
+      }
+    }
+
+    // 5. Update src/data/fallbackEurobonds.ts when SSA Eurobond secondary market prices change
+    if (Array.isArray(eurobondsRes?.bonds) && eurobondsRes.bonds.length > 0) {
+      const euroPath = path.join(ROOT_DIR, 'src/data/fallbackEurobonds.ts');
+      const existingEuro = readExistingJsonBetween(
+        euroPath,
+        'export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = ',
+        null
+      );
+      const euroChanged =
+        !existingEuro ||
+        stableHashPayload(stripFetchedAt(existingEuro)) !==
+          stableHashPayload(stripFetchedAt(eurobondsRes));
+
+      if (euroChanged) {
+        const euroContent = [
+          "import type { EurobondMarketApiResponse } from '../types/auction.ts';",
+          '',
+          '/**',
+          ' * Verified Sub-Saharan Africa (SSA) Eurobond secondary market snapshot.',
+          ' * Automatically synced from African Eurobond OTC composite & live European exchange feeds (Stuttgart FXplus / Frankfurt).',
+          ' */',
+          `export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = ${JSON.stringify(eurobondsRes, null, 2)};`,
+          '',
+        ].join('\n');
+        fs.writeFileSync(euroPath, euroContent, 'utf8');
+        updatedFiles.push(
+          `src/data/fallbackEurobonds.ts (${eurobondsRes.bonds.length} SSA Eurobonds, as of ${eurobondsRes.asOfDate})`
+        );
       }
     }
 

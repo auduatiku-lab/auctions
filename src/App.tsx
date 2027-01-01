@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AUCTION_RESULTS } from './data/auctions';
 import { applyDynamicBondTotalIssuance } from './data/bondIssuance';
 import { Header } from './components/Header';
@@ -7,6 +7,7 @@ import { BillsAuctionOutlookNote } from './components/BillsAuctionOutlookNote';
 import { BillsSecondaryMarketView } from './components/BillsSecondaryMarketView';
 import { BondAuctionOutlookNote } from './components/BondAuctionOutlookNote';
 import { BondsSecondaryMarketView } from './components/BondsSecondaryMarketView';
+import { EurobondsSecondaryMarketView } from './components/EurobondsSecondaryMarketView';
 import { FxMarketView } from './components/FxMarketView';
 import { QuarterlyBondCalendarView } from './components/QuarterlyBondCalendarView';
 import { QuarterlyNtbCalendarView } from './components/QuarterlyNtbCalendarView';
@@ -17,6 +18,7 @@ import type {
   AuctionRecord,
   AuctionTranche,
   CalendarsApiResponse,
+  EurobondMarketApiResponse,
   FxApiResponse,
   InstrumentType,
   MaturitiesApiResponse,
@@ -39,6 +41,11 @@ import {
   getInitialFxSnapshot,
   saveCachedFxSnapshot,
 } from './utils/liveFxClient';
+import {
+  getInitialEurobondsSnapshot,
+  saveCachedEurobondsSnapshot,
+  streamOnvistaTicksFromBrowser,
+} from './utils/liveEurobondClient';
 
 const STORAGE_KEY = 'naira_auctions_user_updates_v1';
 const PAGE_SIZE = 20;
@@ -116,6 +123,17 @@ export default function App() {
     getFallbackSecondaryMarket()
   );
   const [isLoadingSecondary, setIsLoadingSecondary] = useState(false);
+  const [eurobondsData, setEurobondsData] = useState<EurobondMarketApiResponse>(() =>
+    getInitialEurobondsSnapshot()
+  );
+  const [isLoadingEurobonds, setIsLoadingEurobonds] = useState(false);
+  const [eurobondTickDirections, setEurobondTickDirections] = useState<
+    Record<string, 'up' | 'down'>
+  >({});
+  const [eurobondLastTickAt, setEurobondLastTickAt] = useState<string | null>(null);
+  const visibleEurobondIsinsRef = useRef<string[]>([]);
+  const eurobondsDataRef = useRef<EurobondMarketApiResponse>(eurobondsData);
+  const tickClearTimerRef = useRef<number | null>(null);
   const [fxData, setFxData] = useState<FxApiResponse | null>(() => getInitialFxSnapshot());
   const [isLoadingFx, setIsLoadingFx] = useState(() => getInitialFxSnapshot() === null);
   const [activeType, setActiveType] = useState<ActiveTab>('MATURITIES');
@@ -212,6 +230,86 @@ export default function App() {
     }
   }, []);
 
+  useEffect(() => {
+    eurobondsDataRef.current = eurobondsData;
+  }, [eurobondsData]);
+
+  const applyIncomingEurobondPayload = useCallback(
+    (incoming: EurobondMarketApiResponse, explicitChanges?: Record<string, 'up' | 'down'>) => {
+      const prev = eurobondsDataRef.current;
+      const changes: Record<string, 'up' | 'down'> = explicitChanges ? { ...explicitChanges } : {};
+      if (!explicitChanges && prev?.bonds?.length) {
+        const prevMap = new Map(prev.bonds.map((b) => [b.isin, b.lastPrice ?? b.midPrice]));
+        for (const nextBond of incoming.bonds) {
+          const oldPx = prevMap.get(nextBond.isin);
+          const newPx = nextBond.lastPrice ?? nextBond.midPrice;
+          if (oldPx !== undefined && newPx !== oldPx) {
+            changes[nextBond.isin] = newPx > oldPx ? 'up' : 'down';
+          }
+        }
+      }
+
+      saveCachedEurobondsSnapshot(incoming);
+      setEurobondsData(incoming);
+      setEurobondLastTickAt(new Date().toISOString());
+
+      if (Object.keys(changes).length > 0) {
+        setEurobondTickDirections(changes);
+        if (tickClearTimerRef.current !== null) {
+          window.clearTimeout(tickClearTimerRef.current);
+        }
+        tickClearTimerRef.current = window.setTimeout(() => {
+          setEurobondTickDirections({});
+          tickClearTimerRef.current = null;
+        }, 1800);
+      }
+    },
+    []
+  );
+
+  const streamBrowserEurobonds = useCallback(async () => {
+    const current = eurobondsDataRef.current;
+    const targets =
+      visibleEurobondIsinsRef.current.length > 0
+        ? visibleEurobondIsinsRef.current
+        : current.bonds
+            .filter((b) => b.onvistaId)
+            .slice(0, 16)
+            .map((b) => b.isin);
+    try {
+      const { updated, refreshedCount, changedIsins } = await streamOnvistaTicksFromBrowser(
+        current,
+        targets,
+        16
+      );
+      if (refreshedCount > 0) {
+        applyIncomingEurobondPayload(updated, changedIsins);
+      }
+    } catch {
+      // Retain current live SSA Eurobond snapshot on transient network error
+    }
+  }, [applyIncomingEurobondPayload]);
+
+  const fetchEurobonds = useCallback(async () => {
+    try {
+      const res = await fetch('/api/eurobonds', { cache: 'no-store' });
+      const data = await parseJsonResponse<EurobondMarketApiResponse>(res);
+      if (Array.isArray(data.bonds) && data.bonds.length > 0) {
+        applyIncomingEurobondPayload(data);
+        setIsLoadingEurobonds(false);
+        return;
+      }
+    } catch {
+      // Backend /api/eurobonds unavailable (e.g., static deployment): stream live Onvista exchange quotes directly in browser
+    }
+    await streamBrowserEurobonds();
+    setIsLoadingEurobonds(false);
+  }, [applyIncomingEurobondPayload, streamBrowserEurobonds]);
+
+  const handleVisibleEurobondIsinsChange = useCallback((isins: string[]) => {
+    visibleEurobondIsinsRef.current = isins;
+  }, []);
+
   const fetchFx = useCallback(async () => {
     try {
       const res = await fetch('/api/fx', { cache: 'no-store' });
@@ -246,6 +344,7 @@ export default function App() {
     void fetchCalendars(false);
     void fetchMaturities();
     void fetchSecondaryMarket();
+    void fetchEurobonds();
     void fetchFx();
   }, [
     fetchLiveAuctions,
@@ -253,6 +352,7 @@ export default function App() {
     fetchCalendars,
     fetchMaturities,
     fetchSecondaryMarket,
+    fetchEurobonds,
     fetchFx,
   ]);
 
@@ -261,7 +361,8 @@ export default function App() {
   const scheduleInstrument: InstrumentType =
     activeType === 'BOND_OUTLOOK' ||
     activeType === 'BOND_CALENDAR' ||
-    activeType === 'BONDS_SECONDARY'
+    activeType === 'BONDS_SECONDARY' ||
+    activeType === 'EUROBONDS_SECONDARY'
       ? 'BOND'
       : activeType === 'BILLS_OUTLOOK' ||
         activeType === 'NTB_CALENDAR' ||
@@ -285,6 +386,7 @@ export default function App() {
       void fetchCalendars(false);
       void fetchMaturities();
       void fetchSecondaryMarket();
+      void fetchEurobonds();
       void fetchFx();
     }, intervalMs);
     return () => window.clearInterval(timer);
@@ -294,8 +396,63 @@ export default function App() {
     fetchCalendars,
     fetchMaturities,
     fetchSecondaryMarket,
+    fetchEurobonds,
     fetchFx,
   ]);
+
+  // Stream live SSA Eurobond prices (SSE when backend is active, direct browser exchange streaming on static hosting)
+  useEffect(() => {
+    if (activeType !== 'EUROBONDS_SECONDARY') return;
+
+    let closed = false;
+    let fallbackTimer: number | null = null;
+    let eventSource: EventSource | null = null;
+
+    const startBrowserFallbackStreaming = () => {
+      if (closed || fallbackTimer !== null) return;
+      void streamBrowserEurobonds();
+      fallbackTimer = window.setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          void streamBrowserEurobonds();
+        }
+      }, 25 * 1000);
+    };
+
+    if (typeof window !== 'undefined' && typeof window.EventSource !== 'undefined') {
+      try {
+        eventSource = new EventSource('/api/eurobonds/stream');
+        eventSource.addEventListener('quotes', (event) => {
+          if (closed) return;
+          try {
+            const payload = JSON.parse((event as MessageEvent<string>).data) as EurobondMarketApiResponse;
+            if (Array.isArray(payload.bonds) && payload.bonds.length > 0) {
+              applyIncomingEurobondPayload(payload);
+              setIsLoadingEurobonds(false);
+            }
+          } catch {
+            // Ignore malformed SSE event
+          }
+        });
+        eventSource.onerror = () => {
+          eventSource?.close();
+          eventSource = null;
+          startBrowserFallbackStreaming();
+        };
+      } catch {
+        startBrowserFallbackStreaming();
+      }
+    } else {
+      startBrowserFallbackStreaming();
+    }
+
+    return () => {
+      closed = true;
+      eventSource?.close();
+      if (fallbackTimer !== null) {
+        window.clearInterval(fallbackTimer);
+      }
+    };
+  }, [activeType, applyIncomingEurobondPayload, streamBrowserEurobonds]);
 
   // Stream live intraday USD/NGN updates every 60s while viewing the FX tab
   useEffect(() => {
@@ -316,6 +473,7 @@ export default function App() {
         void fetchCalendars(false);
         void fetchMaturities();
         void fetchSecondaryMarket();
+        void fetchEurobonds();
         void fetchFx();
       }
     };
@@ -327,6 +485,7 @@ export default function App() {
     fetchCalendars,
     fetchMaturities,
     fetchSecondaryMarket,
+    fetchEurobonds,
     fetchFx,
   ]);
 
@@ -435,6 +594,8 @@ export default function App() {
     setActiveType(type);
     if (type === 'FX') {
       void fetchFx();
+    } else if (type === 'EUROBONDS_SECONDARY') {
+      void fetchEurobonds();
     } else if (type === 'BILLS_SECONDARY' || type === 'BONDS_SECONDARY') {
       void fetchSecondaryMarket();
     } else if (type === 'MATURITIES') {
@@ -494,6 +655,7 @@ export default function App() {
           {activeType !== 'MATURITIES' &&
             activeType !== 'BILLS_SECONDARY' &&
             activeType !== 'BONDS_SECONDARY' &&
+            activeType !== 'EUROBONDS_SECONDARY' &&
             activeType !== 'FX' && (
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 px-0.5 text-xs text-slate-600 leading-relaxed">
               <p className="tabular-nums">
@@ -595,6 +757,14 @@ export default function App() {
             <BondsSecondaryMarketView
               data={secondaryData}
               isLoading={isLoadingSecondary}
+            />
+          ) : activeType === 'EUROBONDS_SECONDARY' ? (
+            <EurobondsSecondaryMarketView
+              data={eurobondsData}
+              isLoading={isLoadingEurobonds}
+              tickDirections={eurobondTickDirections}
+              lastTickAt={eurobondLastTickAt}
+              onVisibleIsinsChange={handleVisibleEurobondIsinsChange}
             />
           ) : activeType === 'FX' ? (
             <FxMarketView

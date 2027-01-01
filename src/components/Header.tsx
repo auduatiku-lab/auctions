@@ -9,6 +9,7 @@ const NAV_ITEMS: Array<{ label: string; value: ActiveTab }> = [
   { label: 'Upcoming Maturities', value: 'MATURITIES' },
   { label: 'Bills Sec Market', value: 'BILLS_SECONDARY' },
   { label: 'Bonds Sec Market', value: 'BONDS_SECONDARY' },
+  { label: 'Eurobond Sec Market', value: 'EUROBONDS_SECONDARY' },
   { label: 'NTB', value: 'NTB' },
   { label: 'OMO', value: 'OMO' },
   { label: 'FGN Bonds', value: 'BOND' },
@@ -29,7 +30,7 @@ export function Header({
         {/* Instrument & Calendar navigation links (single line on desktop) */}
         <nav
           aria-label="Primary navigation"
-          className="w-full flex flex-wrap lg:flex-nowrap items-center lg:justify-between gap-x-2.5 sm:gap-x-4 lg:gap-x-2 xl:gap-x-3 gap-y-1 text-[10.5px] sm:text-xs lg:text-[10px] xl:text-[11.5px] lg:tracking-[-0.015em] xl:tracking-[-0.01em] font-medium text-slate-600"
+          className="w-full flex flex-wrap lg:flex-nowrap items-center lg:justify-between gap-x-2.5 sm:gap-x-4 lg:gap-x-1.5 xl:gap-x-2.5 gap-y-1 text-[10.5px] sm:text-xs lg:text-[9.25px] xl:text-[10.75px] lg:tracking-[-0.02em] xl:tracking-[-0.015em] font-medium text-slate-600"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeType === item.value;
