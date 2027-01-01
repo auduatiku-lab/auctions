@@ -5,7 +5,7 @@ import type { EurobondMarketApiResponse } from '../types/auction.ts';
  * Automatically synced from African Eurobond OTC composite & live European exchange feeds (Stuttgart FXplus / Frankfurt).
  */
 export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
-  "fetchedAt": "2027-01-01T16:47:50.687Z",
+  "fetchedAt": "2027-01-01T22:59:37.022Z",
   "asOfDate": "2026-12-31",
   "liveConnected": true,
   "streamingVenueCount": 112,
@@ -627,7 +627,7 @@ export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
       "priceDate": "2026-12-31",
       "priceTime": "2026-12-31T14:06:54.416437+00:00",
       "exchangeName": "London Stock Exchange",
-      "quoteSource": "OTC Composite",
+      "quoteSource": "Live Exchange",
       "distressed": false
     },
     {
@@ -689,7 +689,7 @@ export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
       "priceDate": "2026-12-31",
       "priceTime": "2026-12-31T14:06:49.218337+00:00",
       "exchangeName": "Frankfurt / Stuttgart",
-      "quoteSource": "OTC Composite",
+      "quoteSource": "Live Exchange",
       "distressed": false
     },
     {
@@ -720,7 +720,7 @@ export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
       "priceDate": "2026-12-31",
       "priceTime": "2026-12-31T14:06:49.326565+00:00",
       "exchangeName": "Frankfurt / Stuttgart",
-      "quoteSource": "OTC Composite",
+      "quoteSource": "Live Exchange",
       "distressed": false
     },
     {
@@ -782,7 +782,7 @@ export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
       "priceDate": "2026-12-31",
       "priceTime": "2026-12-31T14:06:49.264261+00:00",
       "exchangeName": "Frankfurt / Stuttgart",
-      "quoteSource": "OTC Composite",
+      "quoteSource": "Live Exchange",
       "distressed": false
     },
     {
@@ -1371,7 +1371,7 @@ export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
       "priceDate": "2026-12-31",
       "priceTime": "2026-12-31T14:06:54.154392+00:00",
       "exchangeName": "Frankfurt / Stuttgart",
-      "quoteSource": "OTC Composite",
+      "quoteSource": "Live Exchange",
       "distressed": false
     },
     {
@@ -2797,7 +2797,7 @@ export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
       "priceDate": "2026-12-31",
       "priceTime": "2026-12-31T19:00:29.27356+00:00",
       "exchangeName": "London Stock Exchange",
-      "quoteSource": "OTC Composite",
+      "quoteSource": "Live Exchange",
       "distressed": false
     },
     {
@@ -2952,7 +2952,7 @@ export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
       "priceDate": "2026-12-31",
       "priceTime": "2026-12-31T14:06:49.129081+00:00",
       "exchangeName": "London Stock Exchange",
-      "quoteSource": "OTC Composite",
+      "quoteSource": "Live Exchange",
       "distressed": false
     },
     {
@@ -3102,8 +3102,8 @@ export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
       "midYield": 7.82,
       "spreadBps": null,
       "spreadBenchmark": null,
-      "changePrice": null,
-      "prevClose": null,
+      "changePrice": 0,
+      "prevClose": 0,
       "priceDate": "2026-12-31",
       "priceTime": "2026-12-31T19:00:27.676427+00:00",
       "exchangeName": "OTC Composite",
@@ -3417,7 +3417,7 @@ export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
       "priceDate": "2026-12-31",
       "priceTime": "2026-12-31T14:06:47.564475+00:00",
       "exchangeName": "London Stock Exchange",
-      "quoteSource": "OTC Composite",
+      "quoteSource": "Live Exchange",
       "distressed": false
     },
     {
@@ -3479,7 +3479,7 @@ export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
       "priceDate": "2026-12-31",
       "priceTime": "2026-12-31T14:06:47.622021+00:00",
       "exchangeName": "London Stock Exchange",
-      "quoteSource": "OTC Composite",
+      "quoteSource": "Live Exchange",
       "distressed": false
     },
     {
@@ -3648,7 +3648,7 @@ export const FALLBACK_EUROBONDS_SNAPSHOT: EurobondMarketApiResponse = {
       "currency": "USD",
       "couponRate": 7.5,
       "maturityDate": "2099-12-31",
-      "yearsToMaturity": 0,
+      "yearsToMaturity": 73,
       "walYears": null,
       "amountOutstandingMn": 500,
       "bidPrice": 98.38,
